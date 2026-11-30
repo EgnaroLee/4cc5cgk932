@@ -65,6 +65,7 @@ Cloudflare 대시보드에서 삭제하고, GitHub 의 Personal access token 도
 npx wrangler d1 execute planbook --remote --file=migrations/002_sharing.sql   # 공유 범위 (이미 실행했다면 건너뜀)
 npx wrangler d1 execute planbook --remote --file=migrations/003_accounts.sql  # 계정 연결 (로그인 수단 분리)
 npx wrangler d1 execute planbook --remote --file=migrations/004_oauth_codes.sql  # 로그인 콜백 중복 처리 방지
+npx wrangler d1 execute planbook --remote --file=migrations/005_access_requests.sql  # 공유 단순화: 초대 링크 제거, 액세스 요청 추가, 링크 편집 → 보기
 ```
 
 > **배포 순서**: 003 → Worker 코드 교체(Deploy) → 사이트(PR 병합). 새 로그인 방식은 사이트와 Worker 가 함께 바뀌어야 하므로 Worker 교체와 PR 병합은 가까운 시간에 하세요.
@@ -77,7 +78,7 @@ npx wrangler d1 execute planbook --remote --file=migrations/004_oauth_codes.sql 
 - 연결하려는 수단이 이미 **데이터가 있는 다른 계정**에 속해 있으면 "합치기" 확인을 거칩니다. 합치면 상대 계정의 플랜북·공유받은 플랜북·로그인 수단이 현재 계정으로 옮겨지고 상대 계정은 삭제됩니다(되돌릴 수 없음). 합친 뒤 플랜북이 50개를 넘으면 거절됩니다.
 - 마지막 로그인 수단은 해제할 수 없습니다.
 - **로그인 코드 검증**: 로그인을 시작할 때 브라우저가 만든 비밀의 해시(`cc`)를 보내고, 1회용 코드는 그 비밀(`cv`)을 가진 브라우저만 교환·연결에 쓸 수 있습니다. 남이 만든 로그인 코드를 내 브라우저에 심는 공격(로그인 CSRF)과 코드 가로채기를 막습니다.
-- 계정 삭제(`DELETE /api/me`)는 계정, 플랜북, 공유·초대, 구성원 관계, 세션, 로그인 수단을 모두 지웁니다.
+- 계정 삭제(`DELETE /api/me`)는 계정, 플랜북, 공유, 구성원, 액세스 요청 관계, 세션, 로그인 수단을 모두 지웁니다.
 
 ## 호출 횟수 제한
 
@@ -86,7 +87,7 @@ npx wrangler d1 execute planbook --remote --file=migrations/004_oauth_codes.sql 
 | 이름 | 대상 | 기준 | 넘으면 |
 | --- | --- | --- | --- |
 | `LOGIN_RL` | 로그인 시작 (`/auth/{google,kakao}/start`) | 접속 IP | 사이트로 돌려보내며 "로그인 시도가 너무 많습니다" 안내 |
-| `EDIT_RL` | 데이터를 바꾸는 요청 (`/api/…` 의 POST·PUT·DELETE: 저장, 생성, 삭제, 공유·초대·구성원, 계정 연결·삭제) | 계정 | `429` + "요청이 너무 많습니다. 1분 뒤에 다시 시도해 주세요" |
+| `EDIT_RL` | 데이터를 바꾸는 요청 (`/api/…` 의 POST·PUT·DELETE: 저장, 생성, 삭제, 공유·구성원, 계정 연결·삭제) | 계정 | `429` + "요청이 너무 많습니다. 1분 뒤에 다시 시도해 주세요" |
 
 - 조회(GET), 로그아웃, 계정 연결 미리보기는 제한하지 않습니다.
 - 횟수를 바꾸려면 `limit` 을 고치고 다시 배포하세요. `period` 는 10 또는 60 만 쓸 수 있습니다.
@@ -116,8 +117,8 @@ npx wrangler d1 execute planbook --remote --file=migrations/004_oauth_codes.sql 
 
 | 구분 | 선택지 |
 | --- | --- |
-| 링크 공유 (`access`) | `private` 나만 · `view` 링크가 있는 누구나 보기(로그인 불필요) · `edit` 링크가 있는 **로그인한** 누구나 편집 |
-| 초대 링크 | 링크를 받은 사람이 로그인하면 구성원이 됨. 역할 `viewer`(보기) / `editor`(편집), 유효기간 1·7·30일 또는 무제한, 언제든 삭제 |
+| 일반 액세스 (`access`) | `private` 제한(구성원만, 로그인 필요) · `view` 링크가 있는 누구나 **보기**(로그인 불필요). 링크로는 편집할 수 없음 |
+| 구성원 | 소유자가 사용자별로 `viewer`(보기) / `editor`(편집) 지정. 링크로 들어온 로그인 사용자는 "액세스 요청"을 보내고, 소유자가 승인 |
 | 구성원 | 소유자가 역할 변경·내보내기. 본인은 스스로 나가기 가능 |
 
 권한은 소유자 > 편집자 > 보기 순서입니다. 편집자는 내용만 고칠 수 있고, 삭제·공유 설정·초기화는 소유자만 할 수 있습니다.
@@ -137,8 +138,8 @@ npx wrangler d1 execute planbook --remote --file=migrations/004_oauth_codes.sql 
 | `GET /api/plans` · `POST /api/plans` | 내 플랜북 + 공유받은 플랜북 목록 · 새로 만들기 (최대 50개) |
 | `GET/PUT/DELETE /api/plans/:id` | 읽기 · 저장(`{data, rev}`) · 삭제(소유자). 링크로 접근할 때는 `?s=<토큰>` |
 | `PUT /api/plans/:id/sharing` | 링크 공유 범위 변경 `{access, rotate?}` (소유자) |
-| `POST /api/plans/:id/invites` · `DELETE …/invites/:token` | 초대 링크 만들기 `{role, days}` · 삭제 (소유자) |
+| `POST /api/plans/:id/requests` | 액세스 권한 요청 (로그인한 비구성원) |
+| `PUT /api/plans/:id/requests/:uid` · `DELETE …` | 요청 승인 `{role: viewer\|editor}` · 거절 (소유자) |
 | `PUT/DELETE /api/plans/:id/members/:userId` | 구성원 역할 변경 · 내보내기. `members/me` 는 스스로 나가기 |
-| `GET /api/invites/:token` · `POST …/accept` | 초대 미리보기(로그인 불필요) · 수락 |
 
 남의 플랜북에 접근하면 존재 여부를 알려 주지 않고 404 를 돌려줍니다. 외부 이미지 주소는 저장하지 않고, 티켓 링크는 `https` 만 허용합니다.

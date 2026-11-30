@@ -51,7 +51,6 @@ h2{font:700 22px var(--fh);margin:0}h3{margin:18px 0 8px;font-size:16px}
 .mut,.sub{color:var(--mut);font-size:14px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;margin-bottom:10px}.grid .card{margin:0}
-.facts{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 12px}.fact{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-weight:600;font-size:14px}
 .stat{text-align:center}.stat b{display:block;font:700 18px var(--fh)}
 .ci{position:relative;padding-left:52px}.ci::before{content:attr(data-e);position:absolute;left:12px;top:12px;font-size:24px}
 .tk{border-left:4px dashed var(--acc)}.bpc{border-left:6px solid var(--acc)}
@@ -148,29 +147,25 @@ const I={
 const menu=()=>`<div class="menu" role="menu"><button role="menuitem" data-a="share">${I.share}공유</button><button role="menuitem" data-a="pdf">${I.file}PDF로 저장</button><button role="menuitem" data-a="today">${I.cal}오늘 일정으로</button></div>`;
 const RL={viewer:'보기',editor:'편집'};
 const baseUrl=f=>new URL(f,location.href).href;
-const planLink=()=>baseUrl('plan.html')+'?id='+PID+(SI&&SI.share?'&s='+SI.share:'');
-const joinLink=t=>baseUrl('./')+'?join='+t;
+const planLink=()=>baseUrl('plan.html')+'?id='+PID+(SI&&SI.share&&SI.access==='view'?'&s='+SI.share:'');
 const cp=async(t,m)=>{try{await navigator.clipboard.writeText(t);note(m)}catch{prompt('아래 링크를 복사하세요',t)}};
-const fexp=e=>e?new Date(e*1000).toLocaleDateString('ko-KR')+'까지':'만료 없음';
 const dlg=()=>{
   if(ui.dlg!=='share'||!SI)return '';
-  const ac=SI.access,hint={private:'나와 초대한 사람만 열 수 있습니다.',view:'링크를 아는 누구나 볼 수 있습니다. 로그인은 필요 없습니다.',edit:'링크를 아는 사람이 볼 수 있고, 로그인하면 누구나 편집할 수 있습니다.'}[ac];
+  const ac=SI.access,pv=ac==='private';
+  const role=(v,uid)=>`<select data-sh="member" data-uid="${uid}"><option value="viewer" ${v==='viewer'?'selected':''}>보기</option><option value="editor" ${v==='editor'?'selected':''}>편집</option></select>`;
   return `<div class="mask"><div class="card dlg" style="max-width:460px;max-height:90vh;overflow:auto"><b>공유</b>
-  <h4 style="margin:14px 0 4px">링크로 공유</h4>
-  <select data-sh="access" style="width:100%"><option value="private" ${ac==='private'?'selected':''}>🔒 제한됨 (나만 · 초대한 사람)</option><option value="view" ${ac==='view'?'selected':''}>🔗 링크가 있는 누구나 볼 수 있음</option><option value="edit" ${ac==='edit'?'selected':''}>✏️ 링크가 있는 로그인한 누구나 편집 가능</option></select>
-  <p class="sub">${hint}</p>
-  ${ac!=='private'?`<div class="acts"><button class="pri" data-a="shcopy">링크 복사</button><button data-a="shrotate">새 링크로 교체</button></div>`:''}
-  <h4 style="margin:16px 0 4px">초대 링크</h4>
-  <p class="sub">링크를 받은 사람이 로그인하면 이 플랜북의 구성원이 됩니다.</p>
-  <div class="row"><select id="inv-role"><option value="viewer">보기</option><option value="editor">편집</option></select><select id="inv-days"><option value="7">7일</option><option value="1">1일</option><option value="30">30일</option><option value="0">만료 없음</option></select><button class="pri" data-a="invnew">초대 링크 만들기</button></div>
-  ${SI.invites.map(v=>`<div class="row" style="margin-top:6px"><span style="flex:1" class="sub">${RL[v.role]} · ${fexp(v.exp)}</span><button data-a="invcopy" data-t="${esc(v.token)}">복사</button><button class="dng" data-a="invdel" data-t="${esc(v.token)}">삭제</button></div>`).join('')}
-  <h4 style="margin:16px 0 4px">구성원 (${SI.members.length})</h4>
-  ${SI.members.length?SI.members.map(m=>`<div class="row" style="margin-top:6px"><span style="flex:1">${esc(m.name)||'이름 없음'} <span class="sub">${m.provider==='kakao'?'카카오':'Google'}</span></span><select data-sh="member" data-uid="${m.id}"><option value="viewer" ${m.role==='viewer'?'selected':''}>보기</option><option value="editor" ${m.role==='editor'?'selected':''}>편집</option></select><button class="dng" data-a="memdel" data-uid="${m.id}">내보내기</button></div>`).join(''):'<p class="sub">아직 없습니다.</p>'}
-  <div class="acts" style="margin-top:14px"><button data-a="shclose">닫기</button></div></div></div>`;
+  <h4 style="margin:14px 0 4px">액세스 권한이 있는 사용자 (${SI.members.length+1})</h4>
+  <div class="row" style="margin-top:6px"><span style="flex:1">나 <span class="sub">(소유자)</span></span><span class="sub">소유자</span></div>
+  ${SI.members.map(m=>`<div class="row" style="margin-top:6px"><span style="flex:1">${esc(m.name)||'이름 없음'} <span class="sub">${m.provider==='kakao'?'카카오':'Google'}</span></span>${role(m.role,m.id)}<button class="dng" data-a="memdel" data-uid="${m.id}">제거</button></div>`).join('')}
+  ${SI.requests.length?`<h4 style="margin:16px 0 4px">액세스 요청 (${SI.requests.length})</h4>${SI.requests.map(r=>`<div class="row" style="margin-top:6px"><span style="flex:1">${esc(r.name)||'이름 없음'} <span class="sub">${r.provider==='kakao'?'카카오':'Google'}</span></span><button class="pri" data-a="rqok" data-uid="${r.id}" data-r="viewer">보기</button><button class="pri" data-a="rqok" data-uid="${r.id}" data-r="editor">편집</button><button class="dng" data-a="rqno" data-uid="${r.id}">거절</button></div>`).join('')}`:''}
+  <h4 style="margin:16px 0 4px">일반 액세스</h4>
+  <select data-sh="access" style="width:100%"><option value="private" ${pv?'selected':''}>🔒 제한됨</option><option value="view" ${pv?'':'selected'}>🔗 링크가 있는 모든 사용자</option></select>
+  <p class="sub">${pv?'위 목록의 사용자만 로그인해서 열 수 있습니다. 링크를 받은 다른 사람은 액세스를 요청할 수 있어요.':'링크를 아는 누구나 볼 수 있습니다. 로그인은 필요 없고 보기만 가능해요. 편집은 위 목록의 편집자만 할 수 있습니다.'}</p>
+  <div class="acts" style="margin-top:14px"><button class="pri" data-a="shcopy">링크 복사</button><button data-a="shclose">완료</button></div></div></div>`;
 };
 async function loadShare(open){
   const j=await call('api/plans/'+PID);
-  if(j.role==='owner'){SI={access:j.access,share:j.share,members:j.members,invites:j.invites};REV=j.rev}
+  if(j.role==='owner'){SI={access:j.access,share:j.share,members:j.members,requests:j.requests||[]};REV=j.rev}
   if(open)ui.dlg='share';render(false);
 }
 async function shAct(fn){try{await fn();await loadShare()}catch(e){note('실패: '+e.message)}}
@@ -191,7 +186,8 @@ const today=()=>new Date(new Date().toDateString());
 const dd=()=>{if(!S.start||!S.days.length)return '';const n=Math.round((dt(0)-today())/864e5);return n>0?'D-'+n:n>-S.days.length?'여행 '+(1-n)+'일차':'여행 완료'};
 const isU=u=>/^https:\/\//i.test(u||'');
 const groups=()=>{const g=[];S.days.forEach((d,i)=>{const l=g.at(-1);if(l&&l.c===d.city)l.t=i;else g.push({c:d.city,f:i,t:i})});return g};
-const inp=(p,v,ph,t='text')=>`<input data-p="${p}" value="${esc(v)}" placeholder="${ph}" type="${t}">`;
+const LIM={title:30,sub:50,kicker:20,code:20};
+const inp=(p,v,ph,t='text')=>`<input data-p="${p}" value="${esc(v)}" placeholder="${ph}" type="${t}"${LIM[p]?` maxlength="${LIM[p]}"`:''}>`;
 const ta=(p,v,ph)=>`<textarea data-p="${p}" placeholder="${ph}">${esc(v)}</textarea>`;
 const kv=(l,v)=>v?`<div class="kv"><span>${l}</span><div>${v}</div></div>`:'';
 const mp=(q,t)=>`<a href="${mapQ(q)}" target="_blank" rel="noopener">${esc(t||q)}</a>`;
@@ -268,12 +264,12 @@ function render(keep=true){
   const a0=S.days[0],z=S.days.at(-1),ci=false;
   const cover=`<section id="cover" class="cover${ci?' img':''}"${ci?` data-bg="${esc(S.cover)}"`:''}><div class="bp"><div class="bp-m"><div class="en">✈ BOARDING PASS${S.code?' · '+esc(S.code):''}</div>${S.kicker?`<div class="mut">${esc(S.kicker)}</div>`:''}<h1>${esc(S.title)||'나의 여행 플랜북'}</h1>${S.sub?`<p>${esc(S.sub)}</p>`:''}${a0?`<div class="route"><b>${fl(a0.city,a0)} ${esc(a0.city)}</b>${a0.city!==z.city?`<i></i><b>${fl(z.city,z)} ${esc(z.city)}</b>`:''}</div>`:''}</div><div class="bp-s">${S.start&&N?`<div><span>DATE</span>${fs(dt(0))} ~ ${fs(dt(N-1))}</div>`:''}${N?`<div><span>DAYS</span>${N-1}박 ${N}일</div><div><span>CITIES</span>${gp.length}</div>`:''}<div class="barcode"></div></div></div></section>`;
   const none=!ui.edit&&!N&&!S.title?'<section><div class="card">아직 작성된 플랜이 없습니다. 상단의 <b>관리</b>를 눌러 시작하세요.</div></section>':'';
-  const basic=ui.edit?`<section><div class="card"><b>기본 정보</b>${inp('title',S.title,'큰 제목')}${inp('sub',S.sub,'부제')}${inp('kicker',S.kicker,'작은 문구')}${inp('code',S.code,'문서 번호')}<label class="sub">시작일${inp('start',S.start,'','date')}</label>${inp('airline',S.airline,'항공사')}${ta('overview',S.overview,'여행 개요 소개글')}</div>
+  const basic=ui.edit?`<section><div class="card"><b>기본 정보</b>${inp('title',S.title,'큰 제목')}${inp('sub',S.sub,'부제')}${inp('kicker',S.kicker,'작은 문구')}${inp('code',S.code,'문서 번호')}<label class="sub">시작일${inp('start',S.start,'','date')}</label>${ta('overview',S.overview,'여행 개요 소개글')}</div>
 <div class="card"><b>디자인 템플릿</b><div class="acts" style="margin-top:8px">${TP.map((n,i)=>`<button class="${S.tpl===i?'pri':''}" data-a="tpl" data-i="${i}">${n}</button>`).join('')}</div></div>
 <div class="card"><b>섹션 순서 · 표시</b>${S.order.map((k,i)=>`<div class="row"><span style="flex:1">${IC[k]} ${LB[k]}</span><button data-a="smv" data-i="${i}" data-s="-1">↑</button><button data-a="smv" data-i="${i}" data-s="1">↓</button><label class="ck"><input type="checkbox" data-a="shide" data-k="${k}" ${S.hide.includes(k)?'':'checked'}>표시</label></div>`).join('')}</div></section>`:'';
   const nm=S.days.reduce((a,d)=>a+d.items.filter(t=>t.lat!=null).length,0),mm=S.days.reduce((a,d)=>a+d.items.filter(t=>t.place).length,0);
   const BL={
-   overview:sec('overview',`${S.overview?`<p>${esc(S.overview)}</p>`:''}<div class="facts">${[N?`${N-1}박 ${N}일`:'',gp.length?`${gp.length}개 도시`:'',S.airline||''].filter(Boolean).map(v=>`<span class="fact">${esc(v)}</span>`).join('')}</div>${gp.length?`<h3>방문 도시</h3><div class="grid">${gp.map((g,n)=>`<div class="card"><span class="mut">0${n+1}</span> <b>${fl(g.c,S.days[g.f])} ${esc(g.c)}</b><div class="mut">${fs(dt(g.f))} ~ ${fs(dt(g.t))} · ${g.t-g.f}박 ${g.t-g.f+1}일</div></div>`).join('')}</div>`:''}`),
+   overview:sec('overview',`${S.overview?`<p>${esc(S.overview)}</p>`:''}${gp.length?`<h3>방문 도시</h3><div class="grid">${gp.map((g,n)=>`<div class="card"><span class="mut">0${n+1}</span> <b>${fl(g.c,S.days[g.f])} ${esc(g.c)}</b><div class="mut">${fs(dt(g.f))} ~ ${fs(dt(g.t))} · ${g.t-g.f}박 ${g.t-g.f+1}일</div></div>`).join('')}</div>`:''}`),
    map:sec('map',`<div class="chips"><button class="chip ${ui.mapDay<0?'on':''}" data-a="mday" data-i="-1">전체</button>${S.days.map((d,i)=>`<button class="chip" data-a="mday" data-i="${i}" style="border-color:${PAL[i%8]};${ui.mapDay===i?`background:${PAL[i%8]};color:#fff`:''}">D${i+1}</button>`).join('')}</div><div id="mapbox"></div>${ui.edit?`<p class="sub">위치 확인 ${nm}/${mm}곳 · 장소를 새로 입력했다면 아래 버튼으로 지도 위치를 불러오세요.</p><button data-a="geo">📍 장소 위치 불러오기</button>`:'<p class="sub">번호는 Day별 일정 순서입니다. 마커를 누르면 상세가 보여요.</p>'}`),
    glance:sec('glance',`<div class="grid">${S.days.map((d,i)=>`<a class="card" style="text-decoration:none;color:inherit" href="#d${i+1}"><b>${i+1}일차 ${fl(d.city,d)} ${esc(d.city)}</b><div class="mut">${dtx(i)}</div><div class="note">${d.items.slice(0,3).map(t=>esc((t.time+' '+t.title).trim())).join('\n')}</div><span style="color:var(--acct)">자세히보기</span></a>`).join('')}</div>`),
    flights:sec('flights',lst('flights','flights')),hotels:sec('hotels',lst('hotels','hotels')),tickets:sec('tickets',lst('tickets','tickets')),
@@ -304,10 +300,9 @@ document.addEventListener('click',e=>{
   else if(a==='share'){ren=sv=false;if(ROLE==='owner')loadShare(true).catch(x=>note('공유 정보를 불러오지 못했습니다'));else cp(location.href,'링크 복사됨')}
   else if(a==='shclose'){ui.dlg=null}
   else if(a==='shcopy'){ren=sv=false;cp(planLink(),'링크 복사됨')}
-  else if(a==='shrotate'){ren=sv=false;if(confirm('새 링크로 교체하면 이전 링크는 더 이상 열리지 않습니다. 계속할까요?'))shAct(()=>call('api/plans/'+PID+'/sharing','PUT',{access:SI.access,rotate:true}))}
-  else if(a==='invnew'){ren=sv=false;shAct(()=>call('api/plans/'+PID+'/invites','POST',{role:$('inv-role').value,days:+$('inv-days').value}).then(j=>cp(joinLink(j.token),'초대 링크 복사됨')))}
-  else if(a==='invcopy'){ren=sv=false;cp(joinLink(b.dataset.t),'초대 링크 복사됨')}
-  else if(a==='invdel'){ren=sv=false;shAct(()=>call('api/plans/'+PID+'/invites/'+b.dataset.t,'DELETE'))}
+  else if(a==='rqok'){ren=sv=false;shAct(()=>call('api/plans/'+PID+'/requests/'+b.dataset.uid,'PUT',{role:b.dataset.r}))}
+  else if(a==='rqno'){ren=sv=false;shAct(()=>call('api/plans/'+PID+'/requests/'+b.dataset.uid,'DELETE'))}
+  else if(a==='reqacc'){ren=sv=false;b.disabled=true;call('api/plans/'+PID+'/requests','POST').then(()=>{b.textContent='요청을 보냈습니다';}).catch(x=>{b.disabled=false;note('실패: '+x.message)})}
   else if(a==='memdel'){ren=sv=false;if(confirm('이 사람을 내보낼까요?'))shAct(()=>call('api/plans/'+PID+'/members/'+b.dataset.uid,'DELETE'))}
   else if(a==='pdf'){ren=sv=false;ui.edit=false;render(false);setTimeout(()=>print(),150)}
   else if(a==='addday')S.days.push({city:S.days.at(-1)?.city||'',items:[],foods:[]});
@@ -331,7 +326,7 @@ document.addEventListener('change',e=>{
   set(p,t.value);
   if(/\.place$/.test(p)){const q=p.split('.');q.pop();const o=get(q.join('.'));delete o.lat;delete o.lng;delete o.nf}
   save();
-  if(/^(title|sub|kicker|code|start|airline|overview|cover)$|city|flag|\.g$|\.place$/.test(p))render();
+  if(/^(title|sub|kicker|code|start|overview|cover)$|city|flag|\.g$|\.place$/.test(p))render();
 });
 document.addEventListener('input',e=>{if(e.target.id==='q')showQ(e.target.value)});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='pw')unlock()});
@@ -344,11 +339,11 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(
 const CK='pb_c_'+PID;
 call('api/plans/'+PID+(SH?'?s='+encodeURIComponent(SH):'')).then(j=>{
   ROLE=j.role;REV=j.rev;if(j.role==='owner'||j.role==='editor')G={role:j.role};
-  if(j.login_to_edit)setTimeout(()=>note('로그인하면 이 플랜북을 편집할 수 있어요'),0);
   if(j.data&&Array.isArray(j.data.days)&&!ui.edit){S=norm(j.data);last=JSON.stringify(S)}
   try{localStorage.setItem(CK,JSON.stringify(j.data))}catch{}
 }).catch(e=>{
-  if(e.status===401&&!TK){dead=true;location.replace('./');return}
+  if(e.status===401&&!TK){dead=true;try{localStorage.setItem('pb_next',location.search)}catch{}location.replace('./');return}
+  if(e.status===403&&e.body&&e.body.error==='request'){dead=true;const done=e.body.requested;$('app').innerHTML='<main style="max-width:480px;margin:0 auto;padding:60px 16px;text-align:center"><h2>액세스 권한이 필요합니다</h2><p class="sub">이 플랜북은 소유자가 허용한 사람만 열 수 있어요. 요청을 보내면 소유자가 승인할 수 있습니다.</p><p><button class="pri" data-a="reqacc"'+(done?' disabled':'')+'>'+(done?'요청을 보냈습니다':'액세스 요청')+'</button></p><a href="./" style="color:var(--acct)">← 내 플랜북으로</a></main>';return}
   if(e.status===401||e.status===404){dead=true;$('app').innerHTML='<main style="max-width:480px;margin:0 auto;padding:60px 16px;text-align:center"><h2>열 수 없는 플랜북입니다</h2><p class="sub">없는 플랜북이거나 볼 수 있는 권한이 없습니다.</p><a href="./" style="color:var(--acct)">← 내 플랜북으로</a></main>';return}
   try{const c=JSON.parse(localStorage.getItem(CK));if(c&&Array.isArray(c.days)){S=norm(c);last=JSON.stringify(S)}}catch{}
 }).finally(()=>{if(dead)return;ui.loading=false;render(false)});
