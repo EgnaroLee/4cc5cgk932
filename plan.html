@@ -34,12 +34,8 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .bnav{position:fixed;left:0;right:0;bottom:0;z-index:9;display:flex;overflow-x:auto;background:var(--navy);padding:2px 8px calc(2px + env(safe-area-inset-bottom,0px))}
 .bnav a{flex:none;color:#d3dae4;text-decoration:none;font-size:13px;padding:0 12px;min-height:44px;display:flex;align-items:center;white-space:nowrap}
 main{padding-bottom:84px;overflow-wrap:anywhere}   /* 공백 없는 긴 글자(주소 등)가 화면 폭을 넘겨 페이지가 줄어 보이는 것을 막는다 */section{max-width:860px;margin:0 auto;padding:26px 16px}
-.cover{max-width:none;position:relative;background:linear-gradient(160deg,var(--navy),color-mix(in srgb,var(--navy),#fff 6%)) center/cover;padding:26px 16px 24px}
+.cover{max-width:none;position:relative;background:linear-gradient(160deg,var(--navy),color-mix(in srgb,var(--navy),#fff 16%)) center/cover;padding:40px 16px 46px}
 .cover.img::before{content:"";position:absolute;inset:0;background:rgba(8,12,18,.5)}.cover::after{content:"";position:absolute;left:0;right:0;bottom:0;height:8px;background:repeating-linear-gradient(135deg,var(--acc) 0 14px,#fff 14px 28px,var(--navy) 28px 42px,#fff 42px 56px)}
-.cover::after{content:none}
-.hero{max-width:860px;margin:0 auto;color:#fff}.hero .kick{font-size:13px;font-weight:600;color:#ffffffb8;margin-bottom:4px}
-.hero h1{font:800 28px/1.25 var(--fh);margin:0 0 6px}.hero p{margin:0 0 14px;color:#fff;font-size:16px}
-.meta{display:flex;flex-wrap:wrap;gap:8px}.pill{display:inline-flex;align-items:center;gap:6px;background:#00000038;border:1px solid #ffffff59;border-radius:999px;padding:5px 12px;font-size:13px;font-weight:600;color:#fff}
 .bp{position:relative;z-index:1;display:flex;max-width:780px;margin:0 auto;background:var(--card);color:var(--ink);border-radius:var(--r);box-shadow:0 14px 40px #0005;overflow:visible}
 .bp-m{flex:1;padding:22px 24px}.bp-m h1{font:700 clamp(26px,5vw,40px)/1.2 var(--fh);margin:6px 0}.bp-m p{margin:2px 0;color:var(--mut)}
 .bp-s{position:relative;width:190px;padding:18px;border-left:2px dashed var(--line);display:flex;flex-direction:column;gap:8px;font-size:13px;font-weight:700}
@@ -55,6 +51,7 @@ h2{font:700 22px var(--fh);margin:0}h3{margin:18px 0 8px;font-size:16px}
 .mut,.sub{color:var(--mut);font-size:14px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;margin-bottom:10px}.grid .card{margin:0}
+.facts{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 12px}.fact{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-weight:600;font-size:14px}
 .stat{text-align:center}.stat b{display:block;font:700 18px var(--fh)}
 .ci{position:relative;padding-left:52px}.ci::before{content:attr(data-e);position:absolute;left:12px;top:12px;font-size:24px}
 .tk{border-left:4px dashed var(--acc)}.bpc{border-left:6px solid var(--acc)}
@@ -269,14 +266,14 @@ function render(keep=true){
   const side=vis.map(k=>k==='days'?`<h4>Day-by-day</h4>${dl}<h4>More</h4>`:`<a href="#${k}">${IC[k]} ${LB[k]}</a>`).join('');
   const bn=vis.map(k=>`<a href="#${k==='days'?'d1':k}">${IC[k]} ${k==='days'?'일정':LB[k]}</a>`).join('');
   const a0=S.days[0],z=S.days.at(-1),ci=false;
-  const cover=`<section id="cover" class="cover"><div class="hero">${S.kicker?`<div class="kick">${esc(S.kicker)}</div>`:''}<h1>${esc(S.title)||'나의 여행 플랜북'}</h1>${S.sub?`<p>${esc(S.sub)}</p>`:''}<div class="meta">${S.start&&N?`<span class="pill">${fs(dt(0))} ~ ${fs(dt(N-1))}</span>`:''}${N?`<span class="pill">${N-1}박 ${N}일</span>`:''}${S.airline?`<span class="pill">${esc(S.airline)}</span>`:''}${a0?`<span class="pill">${fl(a0.city,a0)} ${esc(a0.city)}${a0.city!==z.city?` → ${fl(z.city,z)} ${esc(z.city)}`:''}</span>`:''}</div></div></section>`;
+  const cover=`<section id="cover" class="cover${ci?' img':''}"${ci?` data-bg="${esc(S.cover)}"`:''}><div class="bp"><div class="bp-m"><div class="en">✈ BOARDING PASS${S.code?' · '+esc(S.code):''}</div>${S.kicker?`<div class="mut">${esc(S.kicker)}</div>`:''}<h1>${esc(S.title)||'나의 여행 플랜북'}</h1>${S.sub?`<p>${esc(S.sub)}</p>`:''}${a0?`<div class="route"><b>${fl(a0.city,a0)} ${esc(a0.city)}</b>${a0.city!==z.city?`<i></i><b>${fl(z.city,z)} ${esc(z.city)}</b>`:''}</div>`:''}</div><div class="bp-s">${S.start&&N?`<div><span>DATE</span>${fs(dt(0))} ~ ${fs(dt(N-1))}</div>`:''}${N?`<div><span>DAYS</span>${N-1}박 ${N}일</div><div><span>CITIES</span>${gp.length}</div>`:''}<div class="barcode"></div></div></div></section>`;
   const none=!ui.edit&&!N&&!S.title?'<section><div class="card">아직 작성된 플랜이 없습니다. 상단의 <b>관리</b>를 눌러 시작하세요.</div></section>':'';
   const basic=ui.edit?`<section><div class="card"><b>기본 정보</b>${inp('title',S.title,'큰 제목')}${inp('sub',S.sub,'부제')}${inp('kicker',S.kicker,'작은 문구')}${inp('code',S.code,'문서 번호')}<label class="sub">시작일${inp('start',S.start,'','date')}</label>${inp('airline',S.airline,'항공사')}${ta('overview',S.overview,'여행 개요 소개글')}</div>
 <div class="card"><b>디자인 템플릿</b><div class="acts" style="margin-top:8px">${TP.map((n,i)=>`<button class="${S.tpl===i?'pri':''}" data-a="tpl" data-i="${i}">${n}</button>`).join('')}</div></div>
 <div class="card"><b>섹션 순서 · 표시</b>${S.order.map((k,i)=>`<div class="row"><span style="flex:1">${IC[k]} ${LB[k]}</span><button data-a="smv" data-i="${i}" data-s="-1">↑</button><button data-a="smv" data-i="${i}" data-s="1">↓</button><label class="ck"><input type="checkbox" data-a="shide" data-k="${k}" ${S.hide.includes(k)?'':'checked'}>표시</label></div>`).join('')}</div></section>`:'';
   const nm=S.days.reduce((a,d)=>a+d.items.filter(t=>t.lat!=null).length,0),mm=S.days.reduce((a,d)=>a+d.items.filter(t=>t.place).length,0);
   const BL={
-   overview:sec('overview',`${S.overview?`<p>${esc(S.overview)}</p>`:''}${gp.length?`<h3>방문 도시</h3><div class="grid">${gp.map((g,n)=>`<div class="card"><span class="mut">0${n+1}</span> <b>${fl(g.c,S.days[g.f])} ${esc(g.c)}</b><div class="mut">${fs(dt(g.f))} ~ ${fs(dt(g.t))} · ${g.t-g.f}박 ${g.t-g.f+1}일</div></div>`).join('')}</div>`:''}`),
+   overview:sec('overview',`${S.overview?`<p>${esc(S.overview)}</p>`:''}<div class="facts">${[N?`${N-1}박 ${N}일`:'',gp.length?`${gp.length}개 도시`:'',S.airline||''].filter(Boolean).map(v=>`<span class="fact">${esc(v)}</span>`).join('')}</div>${gp.length?`<h3>방문 도시</h3><div class="grid">${gp.map((g,n)=>`<div class="card"><span class="mut">0${n+1}</span> <b>${fl(g.c,S.days[g.f])} ${esc(g.c)}</b><div class="mut">${fs(dt(g.f))} ~ ${fs(dt(g.t))} · ${g.t-g.f}박 ${g.t-g.f+1}일</div></div>`).join('')}</div>`:''}`),
    map:sec('map',`<div class="chips"><button class="chip ${ui.mapDay<0?'on':''}" data-a="mday" data-i="-1">전체</button>${S.days.map((d,i)=>`<button class="chip" data-a="mday" data-i="${i}" style="border-color:${PAL[i%8]};${ui.mapDay===i?`background:${PAL[i%8]};color:#fff`:''}">D${i+1}</button>`).join('')}</div><div id="mapbox"></div>${ui.edit?`<p class="sub">위치 확인 ${nm}/${mm}곳 · 장소를 새로 입력했다면 아래 버튼으로 지도 위치를 불러오세요.</p><button data-a="geo">📍 장소 위치 불러오기</button>`:'<p class="sub">번호는 Day별 일정 순서입니다. 마커를 누르면 상세가 보여요.</p>'}`),
    glance:sec('glance',`<div class="grid">${S.days.map((d,i)=>`<a class="card" style="text-decoration:none;color:inherit" href="#d${i+1}"><b>${i+1}일차 ${fl(d.city,d)} ${esc(d.city)}</b><div class="mut">${dtx(i)}</div><div class="note">${d.items.slice(0,3).map(t=>esc((t.time+' '+t.title).trim())).join('\n')}</div><span style="color:var(--acct)">자세히보기</span></a>`).join('')}</div>`),
    flights:sec('flights',lst('flights','flights')),hotels:sec('hotels',lst('hotels','hotels')),tickets:sec('tickets',lst('tickets','tickets')),
