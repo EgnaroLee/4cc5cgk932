@@ -149,13 +149,14 @@ const RL={viewer:'보기',editor:'편집'};
 const baseUrl=f=>new URL(f,location.href).href;
 const planLink=()=>baseUrl('plan.html')+'?id='+PID+(SI&&SI.share&&SI.access==='view'?'&s='+SI.share:'');
 const cp=async(t,m)=>{try{await navigator.clipboard.writeText(t);note(m)}catch{prompt('아래 링크를 복사하세요',t)}};
+const me=()=>{try{return localStorage.getItem('pb_name')||''}catch{return ''}};
 const dlg=()=>{
   if(ui.dlg!=='share'||!SI)return '';
   const ac=SI.access,pv=ac==='private';
   const role=(v,uid)=>`<select data-sh="member" data-uid="${uid}"><option value="viewer" ${v==='viewer'?'selected':''}>보기</option><option value="editor" ${v==='editor'?'selected':''}>편집</option></select>`;
   return `<div class="mask"><div class="card dlg" style="max-width:460px;max-height:90vh;overflow:auto"><b>공유</b>
   <h4 style="margin:14px 0 4px">액세스 권한이 있는 사용자 (${SI.members.length+1})</h4>
-  <div class="row" style="margin-top:6px"><span style="flex:1">나 <span class="sub">(소유자)</span></span><span class="sub">소유자</span></div>
+  <div class="row" style="margin-top:6px"><span style="flex:1">${esc(me())||'나'} <span class="sub">(나)</span></span><span class="sub">소유자</span></div>
   ${SI.members.map(m=>`<div class="row" style="margin-top:6px"><span style="flex:1">${esc(m.name)||'이름 없음'} <span class="sub">${m.provider==='kakao'?'카카오':'Google'}</span></span>${role(m.role,m.id)}<button class="dng" data-a="memdel" data-uid="${m.id}">제거</button></div>`).join('')}
   ${SI.requests.length?`<h4 style="margin:16px 0 4px">액세스 요청 (${SI.requests.length})</h4>${SI.requests.map(r=>`<div class="row" style="margin-top:6px"><span style="flex:1">${esc(r.name)||'이름 없음'} <span class="sub">${r.provider==='kakao'?'카카오':'Google'}</span></span><button class="pri" data-a="rqok" data-uid="${r.id}" data-r="viewer">보기</button><button class="pri" data-a="rqok" data-uid="${r.id}" data-r="editor">편집</button><button class="dng" data-a="rqno" data-uid="${r.id}">거절</button></div>`).join('')}`:''}
   <h4 style="margin:16px 0 4px">일반 액세스</h4>
