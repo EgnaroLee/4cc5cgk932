@@ -30,7 +30,7 @@ h1{margin:0 0 4px;font-family:var(--fh);font-size:24px}.mut{color:var(--mut);fon
 .pb{display:flex;overflow:hidden;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:16px}
 .pb .lk{display:flex;align-items:center;gap:14px;flex:1;min-width:0;padding:14px;color:inherit;text-decoration:none}
 .pb .th{flex:none;width:56px;height:56px;border-radius:14px;background:var(--bg);border:1px solid var(--line);display:grid;place-items:center;font-size:28px}
-.pb .in{flex:1;min-width:0}.pb h2{margin:0;font-family:var(--fh);font-size:17px;line-height:1.3}
+.pb .in{flex:1;min-width:0}.pb h2{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin:0;font-family:var(--fh);font-size:17px;line-height:1.3}
 .pb p{margin:2px 0 0;font-size:14px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pb .meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px}.pb .dt{font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--mut)}
 .pill{display:inline-flex;align-items:center;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:700;background:var(--bg);color:var(--ink);border:1px solid var(--line)}.pill.dd{background:var(--acct);color:var(--onacc);border-color:var(--acct)}
@@ -65,7 +65,7 @@ const blank=()=>({title:'',sub:'',kicker:'',code:'',start:'',airline:'',overview
 const TE=['✈️','🛫','🧳','🗼','🌊','🌴','🌃','⛰️','🏜️','📮'];
 const HINT={KOE320:'로그인 코드가 이미 사용되었습니다. 다시 한 번 로그인해 주세요.',KOE010:'서버의 카카오 설정이 맞지 않습니다. 운영자에게 알려 주세요.',KOE303:'카카오 Redirect URI 설정이 맞지 않습니다. 운영자에게 알려 주세요.',KOE101:'카카오 앱 키 설정이 맞지 않습니다. 운영자에게 알려 주세요.',invalid_grant:'로그인 코드가 만료되었거나 이미 사용되었습니다. 다시 로그인해 주세요.',duplicate:'같은 로그인이 중복 처리되었습니다. 다시 로그인해 주세요.'};
 const ERR={timeout:'로그인 서버 응답이 늦어 실패했습니다. 잠시 뒤 다시 시도해 주세요',network:'로그인 서버에 연결하지 못했습니다. 잠시 뒤 다시 시도해 주세요',server:'로그인 처리 중 문제가 생겼습니다. 잠시 뒤 다시 시도해 주세요',rate:'로그인 시도가 너무 많습니다. 1분 뒤에 다시 시도해 주세요',denied:'로그인이 취소되었습니다',token:'로그인에 실패했습니다. 다시 시도해 주세요',profile:'계정 정보를 가져오지 못했습니다',code:'로그인 코드가 만료되었습니다. 다시 시도해 주세요'};
-let T=LS.get('pb_token'),ui={name:LS.get('pb_name')||'',list:null,shared:[],edit:false,msg:'',loading:true,offline:false,invite:null,dlg:null,acct:null,merge:null};
+let T=LS.get('pb_token'),ui={name:LS.get('pb_name')||'',list:null,shared:[],edit:false,msg:'',loading:true,offline:false,dlg:null,acct:null,merge:null};
 const PV={google:'Google',kakao:'카카오'};
 const startUrl=(p,acct)=>API+'auth/'+p+'/start?return='+encodeURIComponent(here())+'&cc='+CC+(acct?'&acct=1':'');
 const api=async(p,o={})=>{
@@ -88,7 +88,7 @@ function render(){
   let bar,main;
   if(!T){
     bar='';
-    main=`<main class="login"><div class="grp"><div class="mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg></div><h1>귤율 여행 플랜북</h1>${ui.invite?`<div class="card" style="max-width:320px;margin:18px auto 0"><b>${esc(ui.invite.title)||'제목 없는 플랜북'}</b><div class="mut">플랜북에 초대되었습니다 · ${RL[ui.invite.role]}<br>로그인하면 바로 참여합니다</div></div>`:'<div class="mut">로그인하면 내가 만든 플랜북이 모두 보입니다</div>'}<div class="btns"><a class="sb g" href="${startUrl('google')}">Google로 계속하기</a><a class="sb k" href="${startUrl('kakao')}">카카오로 계속하기</a></div><p class="alt">카카오톡 앱이 열리지 않거나 오래 걸리면 <a href="${startUrl('kakao',true)}">카카오계정(아이디·비밀번호)으로 로그인</a></p>${ui.msg?`<div class="msg">${esc(ui.msg)}</div>`:''}</div><p class="legal">로그인하면 <a href="terms.html">이용약관</a>과 <a href="privacy.html">개인정보처리방침</a>에 동의한 것으로 봅니다.</p></main>`;
+    main=`<main class="login"><div class="grp"><div class="mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg></div><h1>귤율 여행 플랜북</h1></div><p class="legal">로그인하면 <a href="terms.html">이용약관</a>과 <a href="privacy.html">개인정보처리방침</a>에 동의한 것으로 봅니다.</p></main>`;
   }else{
     bar=`<div class="bar"><span class="brand"><svg viewBox="0 0 24 24" width="18" height="18" style="vertical-align:-3px;margin-right:6px" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg>귤율 여행</span><span class="sub">${esc(ui.name)}</span><button class="edt ${ui.edit?'pri':''}" data-a="edit">${ui.edit?'완료':'관리'}</button><button class="av" data-a="acct" aria-label="계정">${esc([...(ui.name||'나')][0])}</button></div>`;
     const L=ui.list,SH=ui.shared||[];
@@ -120,27 +120,25 @@ async function load(){
   catch(e){if(e.status!==401){try{const c=JSON.parse(LS.get('pb_list')||'null');if(c&&c.plans){ui.list=c.plans;ui.shared=c.shared||[];ui.offline=true}}catch{}}}
   ui.loading=false;render();
 }
-// 초대 링크: 로그인한 상태면 바로 수락, 아니면 로그인 후 이어서 처리
-async function joinPending(){
-  const tk=LS.get('pb_join');if(!tk||!/^[a-z0-9]{24}$/.test(tk))return LS.del('pb_join');
-  if(!T)return;
-  LS.del('pb_join');
-  try{const j=await api('api/invites/'+tk+'/accept',{method:'POST'});location.href='plan.html?id='+j.id;return true}
-  catch(e){ui.msg=e.message==='limit'?'이 플랜북은 더 이상 구성원을 받을 수 없습니다':'초대 링크가 만료되었거나 올바르지 않습니다'}
+// 로그인이 필요해서 돌려보내진 플랜북 주소가 있으면 로그인 직후 그리로 돌아간다
+function nextPending(){
+  const n=LS.get('pb_next');if(!n)return;LS.del('pb_next');
+  if(!T||!/^\?id=[a-z0-9]{12}(&s=[A-Za-z0-9_-]{1,64})?$/.test(n))return;
+  location.href='plan.html'+n;return true;
 }
 document.addEventListener('click',async e=>{
   const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;ui.msg='';
   if(a==='edit'){ui.edit=!ui.edit;render()}
   else if(a==='acct'){ui.dlg='acct';ui.acct=null;render();try{ui.acct=await api('api/me')}catch(x){ui.dlg=null;ui.msg='계정 정보를 불러오지 못했습니다'}render()}
   else if(a==='closedlg'){ui.dlg=null;ui.merge=null;SS.del('pb_linkcode');render()}
-  else if(a==='logout'){try{await api('auth/logout',{method:'POST'})}catch{}T=null;clearLocal();ui={name:'',list:null,shared:[],edit:false,msg:'',loading:false,offline:false,invite:null,dlg:null,acct:null,merge:null};render()}
+  else if(a==='logout'){try{await api('auth/logout',{method:'POST'})}catch{}T=null;clearLocal();ui={name:'',list:null,shared:[],edit:false,msg:'',loading:false,offline:false,dlg:null,acct:null,merge:null};render()}
   else if(a==='link'){LS.set('pb_link',String(Date.now()));location.href=startUrl(b.dataset.p)}
   else if(a==='unlink'){if(!confirm('이 로그인 수단을 해제할까요? 해제하면 이 방법으로는 더 이상 이 계정에 들어올 수 없습니다.'))return;try{await api('api/identities/'+b.dataset.id,{method:'DELETE'});ui.acct=await api('api/me')}catch(x){ui.msg=x.message==='last'?'마지막 로그인 수단은 해제할 수 없습니다':'해제하지 못했습니다'}render()}
   else if(a==='domerge'){b.disabled=true;try{await api('api/link',{method:'POST',body:JSON.stringify({code:SS.get('pb_linkcode'),cv:SS.get('pb_linkcv'),merge:true})});SS.del('pb_linkcode');SS.del('pb_linkcv');ui.dlg=null;ui.merge=null;ui.msg='';await load();ui.msg='계정을 합쳤습니다';render()}catch(x){ui.msg=x.message==='limit'?'합치면 플랜북이 50개를 넘어 합칠 수 없습니다':x.message==='code'?'시간이 지나 만료되었습니다. 다시 연결해 주세요':'합치지 못했습니다 ('+x.message+')';render()}}
   else if(a==='delacct'){
     if(!confirm('계정을 삭제할까요?\n\n내가 만든 모든 플랜북, 공유 설정, 연결된 로그인이 즉시 삭제되고 되돌릴 수 없습니다.\n(필요하면 먼저 각 플랜북을 PDF로 저장하세요)'))return;
     if(prompt('계속하려면 "삭제"를 입력하세요')!=='삭제'){ui.msg='취소되었습니다';render();return}
-    try{await api('api/me',{method:'DELETE',body:JSON.stringify({confirm:true})});T=null;clearLocal();ui={name:'',list:null,shared:[],edit:false,msg:'계정이 삭제되었습니다',loading:false,offline:false,invite:null,dlg:null,acct:null,merge:null};render()}
+    try{await api('api/me',{method:'DELETE',body:JSON.stringify({confirm:true})});T=null;clearLocal();ui={name:'',list:null,shared:[],edit:false,msg:'계정이 삭제되었습니다',loading:false,offline:false,dlg:null,acct:null,merge:null};render()}
     catch(x){ui.msg='삭제하지 못했습니다 ('+x.message+')';render()}}
   else if(a==='new'){b.disabled=true;try{const j=await api('api/plans',{method:'POST',body:JSON.stringify({data:blank()})});location.href='plan.html?id='+j.id}catch(x){ui.msg=x.message==='limit'?'플랜북은 최대 50개까지 만들 수 있습니다':'만들지 못했습니다 ('+x.message+')';render()}}
   else if(a==='leave'){if(!confirm('이 공유받은 플랜북에서 나갈까요? (내 목록에서만 사라집니다)'))return;try{await api('api/plans/'+b.dataset.id+'/members/me',{method:'DELETE'});await load()}catch(x){ui.msg='나가지 못했습니다 ('+x.message+')';render()}}
@@ -148,8 +146,6 @@ document.addEventListener('click',async e=>{
 });
 (async()=>{
   CC=await sha(CV);
-  const qj=new URLSearchParams(location.search).get('join');
-  if(qj){LS.set('pb_join',qj);history.replaceState(null,'',location.pathname)}
   const h=new URLSearchParams(location.hash.slice(1));
   if(h.has('code')||h.has('error')){history.replaceState(null,'',location.pathname+location.search)}
   if(h.has('error')){const d=(h.get('d')||'').replace(/[^A-Za-z0-9_-]/g,'').slice(0,24);ui.msg=(ERR[h.get('error')]||'로그인에 실패했습니다')+(d?(HINT[d]?' '+HINT[d]:'')+' (원인 코드: '+d+')':'')}
@@ -175,11 +171,9 @@ document.addEventListener('click',async e=>{
       }
     }
   }
-  const pj=LS.get('pb_join');
-  if(pj&&!T){try{const r=await fetch(API+'api/invites/'+pj);if(r.ok)ui.invite=await r.json();else{LS.del('pb_join');ui.msg='초대 링크가 만료되었거나 올바르지 않습니다'}}catch{}}
   render();
   if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
-  if(T&&await joinPending())return;
+  if(T&&nextPending())return;
   load();
 })();
 </script></body></html>

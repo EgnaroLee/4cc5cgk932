@@ -1,4 +1,4 @@
-// Cloudflare Worker: 소셜 로그인(Google/Kakao) + 계정 연결 + 사용자별 플랜북 저장(D1) + 공유(링크/초대/구성원)
+// Cloudflare Worker: 소셜 로그인(Google/Kakao) + 계정 연결 + 사용자별 플랜북 저장(D1) + 공유(링크 보기 / 구성원 / 액세스 요청)
 // Bindings : DB (D1)
 // Vars     : ALLOW_ORIGIN (사이트 origin, 쉼표로 여러 개 가능. 예: https://egnarolee.github.io)
 // Secrets  : SESSION_SECRET, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, KAKAO_REST_KEY, (선택) KAKAO_CLIENT_SECRET
@@ -11,7 +11,7 @@ const lid=n=>[...rnd(n)].map(x=>'abcdefghijklmnopqrstuvwxyz0123456789'[x%36]).jo
 const sha=async s=>b64u(await crypto.subtle.digest('SHA-256',enc.encode(s)));
 const hmac=async(k,s)=>{const key=await crypto.subtle.importKey('raw',enc.encode(k),{name:'HMAC',hash:'SHA-256'},false,['sign']);return b64u(await crypto.subtle.sign('HMAC',key,enc.encode(s)))};
 const same=(a,b)=>{a=String(a||'');b=String(b||'');let d=a.length^b.length;for(let i=0;i<Math.max(a.length,b.length);i++)d|=(a.charCodeAt(i)||0)^(b.charCodeAt(i)||0);return d===0};
-const ID=/^[a-z0-9]{12}$/,TK=/^[a-z0-9]{24}$/,MAX=300000,MAXPLANS=50,MAXMEMBERS=20,MAXINVITES=10,SESSION_DAYS=30;
+const ID=/^[a-z0-9]{12}$/,MAX=300000,MAXPLANS=50,MAXMEMBERS=20,MAXREQ=20,SESSION_DAYS=30;
 const now=()=>Math.floor(Date.now()/1000);
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 // 구글·카카오 서버 호출은 8초 안에 끝나지 않으면 포기한다 (무한 로딩 방지)
@@ -148,29 +148,7 @@ export default{async fetch(req,env){
 
   if(path==='/auth/logout'&&m==='POST'){if(bearer)await env.DB.prepare('DELETE FROM sessions WHERE hash=?').bind(await sha(bearer)).run();return J({ok:true})}
 
-  // 초대 링크 미리보기 (로그인 불필요, 토큰을 아는 사람만)
-  r=path.match(/^\/api\/invites\/([a-z0-9]{24})(\/accept)?$/);
-  if(r){
-    const iv=await env.DB.prepare('SELECT i.plan_id,i.role,p.title,p.owner_id FROM plan_invites i JOIN plans p ON p.id=i.plan_id WHERE i.token=? AND (i.exp IS NULL OR i.exp>?)').bind(r[1],now()).first();
-    if(!iv)return J({error:'invite'},404);
-    if(!r[2]&&m==='GET')return J({title:iv.title,role:iv.role});
-    if(r[2]&&m==='POST'){
-      if(!me)return J({error:'auth'},401);
-      if(iv.owner_id===me.id)return J({id:iv.plan_id,role:'owner'});
-      const cur=await env.DB.prepare('SELECT role FROM plan_members WHERE plan_id=? AND user_id=?').bind(iv.plan_id,me.id).first();
-      if(!cur){
-        const c=await env.DB.prepare('SELECT COUNT(*) n FROM plan_members WHERE plan_id=?').bind(iv.plan_id).first();
-        if(c.n>=MAXMEMBERS)return J({error:'limit'},400);
-        await env.DB.prepare('INSERT INTO plan_members(plan_id,user_id,role,added) VALUES(?,?,?,?)').bind(iv.plan_id,me.id,iv.role,now()).run();
-        return J({id:iv.plan_id,role:iv.role});
-      }
-      if(cur.role==='viewer'&&iv.role==='editor')await env.DB.prepare('UPDATE plan_members SET role=? WHERE plan_id=? AND user_id=?').bind('editor',iv.plan_id,me.id).run();
-      return J({id:iv.plan_id,role:cur.role==='editor'?'editor':iv.role});
-    }
-    return J({error:'not_found'},404);
-  }
-
-  r=path.match(/^\/api\/plans\/([^/]+)(?:\/(sharing|members|invites)(?:\/([^/]+))?)?$/);
+  r=path.match(/^\/api\/plans\/([^/]+)(?:\/(sharing|members|requests)(?:\/([^/]+))?)?$/);
   const pid=r&&r[1],sub=r&&r[2],subid=r&&r[3];
   if(r&&!ID.test(pid))return J({error:'not_found'},404);
   const isPlanGet=r&&!sub&&m==='GET';
@@ -184,7 +162,7 @@ export default{async fetch(req,env){
     const b=await body();if(!b||b.confirm!==true)return J({error:'confirm'},400);
     const own="(SELECT id FROM plans WHERE owner_id=?)",q=(x,...a)=>env.DB.prepare(x).bind(...a);
     await env.DB.batch([
-      q('DELETE FROM plan_members WHERE plan_id IN '+own,me.id),q('DELETE FROM plan_invites WHERE plan_id IN '+own,me.id),
+      q('DELETE FROM plan_members WHERE plan_id IN '+own,me.id),q('DELETE FROM plan_requests WHERE plan_id IN '+own,me.id),q('DELETE FROM plan_requests WHERE user_id=?',me.id),
       q('DELETE FROM plans WHERE owner_id=?',me.id),q('DELETE FROM plan_members WHERE user_id=?',me.id),
       q('DELETE FROM sessions WHERE user_id=?',me.id),q('DELETE FROM logins WHERE user_id=?',me.id),
       q('DELETE FROM identities WHERE user_id=?',me.id),q('DELETE FROM users WHERE id=?',me.id)]);
@@ -226,6 +204,7 @@ export default{async fetch(req,env){
       q('DELETE FROM plan_members WHERE user_id=? AND plan_id IN (SELECT plan_id FROM plan_members WHERE user_id=?)',U,T),
       q('UPDATE plan_members SET user_id=? WHERE user_id=?',T,U),
       q('DELETE FROM plan_members WHERE user_id=? AND plan_id IN (SELECT id FROM plans WHERE owner_id=?)',T,T),
+      q('DELETE FROM plan_requests WHERE user_id=?',U),q('DELETE FROM plan_requests WHERE user_id=? AND plan_id IN (SELECT id FROM plans WHERE owner_id=?)',T,T),
       q('DELETE FROM sessions WHERE user_id=?',U),q('DELETE FROM logins WHERE user_id=?',U),
       q("UPDATE users SET name=(SELECT name FROM users WHERE id=?) WHERE id=? AND name=''",U,T),
       q('DELETE FROM users WHERE id=?',U)]);
@@ -253,21 +232,35 @@ export default{async fetch(req,env){
   }
   if(!r)return J({error:'not_found'},404);
 
-  // 이 플랜북에 대한 내 권한: owner > editor > viewer
+  // 이 플랜북에 대한 내 권한: owner > editor > viewer. 링크로 열면(공유 켬 + 올바른 링크) 누구나 viewer
   const p=await env.DB.prepare('SELECT id,owner_id,data,access,share,rev FROM plans WHERE id=?').bind(pid).first();
   const s=url.searchParams.get('s');
-  let role=null;
+  let role=null,isMember=false;
   if(p){
-    if(me&&p.owner_id===me.id)role='owner';
+    if(me&&p.owner_id===me.id){role='owner';isMember=true}
     else{
-      if(me){const mm=await env.DB.prepare('SELECT role FROM plan_members WHERE plan_id=? AND user_id=?').bind(pid,me.id).first();if(mm)role=mm.role}
-      if(s&&p.share&&p.access!=='private'&&same(s,p.share)){
-        const lr=(p.access==='edit'&&me)?'editor':'viewer';
-        if(role!=='editor')role=lr;
-      }
+      if(me){const mm=await env.DB.prepare('SELECT role FROM plan_members WHERE plan_id=? AND user_id=?').bind(pid,me.id).first();if(mm){role=mm.role;isMember=true}}
+      if(!role&&s&&p.share&&p.access==='view'&&same(s,p.share))role='viewer';
     }
   }
-  if(!role)return J({error:'not_found'},me?404:401);
+  // 액세스 권한 요청: 로그인한 사람이 구성원이 아닐 때 (링크로 보기만 하는 사람의 편집 요청 포함)
+  if(sub==='requests'&&!subid&&m==='POST'){
+    if(!p)return J({error:'not_found'},404);
+    if(isMember)return J({ok:true,role});
+    const c=await env.DB.prepare('SELECT COUNT(*) n FROM plan_requests WHERE plan_id=?').bind(pid).first();
+    const had=await env.DB.prepare('SELECT 1 x FROM plan_requests WHERE plan_id=? AND user_id=?').bind(pid,me.id).first();
+    if(!had&&c.n>=MAXREQ)return J({error:'limit'},400);
+    await env.DB.prepare('INSERT OR IGNORE INTO plan_requests(plan_id,user_id,created) VALUES(?,?,?)').bind(pid,me.id,now()).run();
+    return J({ok:true,requested:true});
+  }
+  if(!role){
+    if(!p||!me)return J({error:'not_found'},me?404:401);
+    if(!sub&&m==='GET'){   // 있는 플랜북이지만 권한이 없음 → 요청할 수 있게 알려 준다 (제목 등 내용은 알려 주지 않음)
+      const had=await env.DB.prepare('SELECT 1 x FROM plan_requests WHERE plan_id=? AND user_id=?').bind(pid,me.id).first();
+      return J({error:'request',requested:!!had},403);
+    }
+    return J({error:'not_found'},404);
+  }
   const canEdit=role==='owner'||role==='editor';
 
   if(!sub){
@@ -276,8 +269,8 @@ export default{async fetch(req,env){
       if(role==='owner'){
         out.access=p.access;out.share=p.share;
         out.members=(await env.DB.prepare('SELECT m.user_id id,u.name,u.provider,m.role FROM plan_members m JOIN users u ON u.id=m.user_id WHERE m.plan_id=? ORDER BY m.added').bind(pid).all()).results;
-        out.invites=(await env.DB.prepare('SELECT token,role,exp FROM plan_invites WHERE plan_id=? AND (exp IS NULL OR exp>?) ORDER BY created').bind(pid,now()).all()).results;
-      }else if(role==='viewer'&&!me&&p.access==='edit')out.login_to_edit=true;
+        out.requests=(await env.DB.prepare('SELECT r.user_id id,u.name,u.provider,r.created FROM plan_requests r JOIN users u ON u.id=r.user_id WHERE r.plan_id=? ORDER BY r.created').bind(pid).all()).results;
+      }
       return J(out);
     }
     if(m==='PUT'){
@@ -302,9 +295,9 @@ export default{async fetch(req,env){
   if(role!=='owner')return J({error:'forbidden'},403);
 
   if(sub==='sharing'&&m==='PUT'){
-    const b=await body();if(!b||!['private','view','edit'].includes(b.access))return J({error:'data'},400);
+    const b=await body();if(!b||!['private','view'].includes(b.access))return J({error:'data'},400);
     let tk=p.share;
-    if((b.access!=='private'&&(!tk||p.access==='private'))||b.rotate)tk=lid(24);
+    if(b.access==='view'&&(!tk||p.access==='private'))tk=lid(24);   // 제한 → 링크로 바꿀 때마다 새 링크
     await env.DB.prepare('UPDATE plans SET access=?,share=? WHERE id=?').bind(b.access,tk,pid).run();
     return J({access:b.access,share:tk});
   }
@@ -316,17 +309,19 @@ export default{async fetch(req,env){
     }
     if(m==='DELETE'){await env.DB.prepare('DELETE FROM plan_members WHERE plan_id=? AND user_id=?').bind(pid,+subid).run();return J({ok:true})}
   }
-  if(sub==='invites'&&!subid&&m==='POST'){
-    const b=await body();if(!b||!['viewer','editor'].includes(b.role)||![0,1,7,30].includes(b.days))return J({error:'data'},400);
-    const c=await env.DB.prepare('SELECT COUNT(*) n FROM plan_invites WHERE plan_id=? AND (exp IS NULL OR exp>?)').bind(pid,now()).first();
-    if(c.n>=MAXINVITES)return J({error:'limit'},400);
-    const tk=lid(24),exp=b.days?now()+b.days*86400:null;
-    await env.DB.prepare('INSERT INTO plan_invites(token,plan_id,role,exp,created) VALUES(?,?,?,?,?)').bind(tk,pid,b.role,exp,now()).run();
-    return J({token:tk,role:b.role,exp},201);
-  }
-  if(sub==='invites'&&subid&&TK.test(subid)&&m==='DELETE'){
-    await env.DB.prepare('DELETE FROM plan_invites WHERE token=? AND plan_id=?').bind(subid,pid).run();
-    return J({ok:true});
+  if(sub==='requests'&&subid&&/^\d+$/.test(subid)){
+    const rq=await env.DB.prepare('SELECT 1 x FROM plan_requests WHERE plan_id=? AND user_id=?').bind(pid,+subid).first();
+    if(!rq)return J({error:'not_found'},404);
+    if(m==='PUT'){   // 승인: 뷰어 또는 편집자로 구성원에 추가
+      const b=await body();if(!b||!['viewer','editor'].includes(b.role))return J({error:'data'},400);
+      const c=await env.DB.prepare('SELECT COUNT(*) n FROM plan_members WHERE plan_id=?').bind(pid).first();
+      if(c.n>=MAXMEMBERS)return J({error:'limit'},400);
+      await env.DB.batch([
+        env.DB.prepare('INSERT INTO plan_members(plan_id,user_id,role,added) VALUES(?,?,?,?) ON CONFLICT(plan_id,user_id) DO UPDATE SET role=excluded.role').bind(pid,+subid,b.role,now()),
+        env.DB.prepare('DELETE FROM plan_requests WHERE plan_id=? AND user_id=?').bind(pid,+subid)]);
+      return J({ok:true});
+    }
+    if(m==='DELETE'){await env.DB.prepare('DELETE FROM plan_requests WHERE plan_id=? AND user_id=?').bind(pid,+subid).run();return J({ok:true})}   // 거절
   }
   return J({error:'not_found'},404);
 }};
