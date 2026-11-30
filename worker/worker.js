@@ -268,8 +268,8 @@ export default{async fetch(req,env){
       const out={data:JSON.parse(p.data),role,rev:p.rev};
       if(role==='owner'){
         out.access=p.access;out.share=p.share;
-        out.members=(await env.DB.prepare('SELECT m.user_id id,u.name,u.provider,m.role FROM plan_members m JOIN users u ON u.id=m.user_id WHERE m.plan_id=? ORDER BY m.added').bind(pid).all()).results;
-        out.requests=(await env.DB.prepare('SELECT r.user_id id,u.name,u.provider,r.created FROM plan_requests r JOIN users u ON u.id=r.user_id WHERE r.plan_id=? ORDER BY r.created').bind(pid).all()).results;
+        out.members=(await env.DB.prepare('SELECT m.user_id id,u.name,(SELECT i.provider FROM identities i WHERE i.user_id=u.id ORDER BY i.id LIMIT 1) provider,m.role FROM plan_members m JOIN users u ON u.id=m.user_id WHERE m.plan_id=? ORDER BY m.added').bind(pid).all()).results;
+        out.requests=(await env.DB.prepare('SELECT r.user_id id,u.name,(SELECT i.provider FROM identities i WHERE i.user_id=u.id ORDER BY i.id LIMIT 1) provider,r.created FROM plan_requests r JOIN users u ON u.id=r.user_id WHERE r.plan_id=? ORDER BY r.created').bind(pid).all()).results;
       }
       return J(out);
     }
