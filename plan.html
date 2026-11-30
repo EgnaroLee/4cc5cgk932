@@ -17,12 +17,18 @@
 [data-t="8"]{--bg:#f6ecdd;--card:#fffaf1;--ink:#43281a;--mut:#82644c;--line:#e4d2b6;--acc:#c2562a;--acct:#ae4d26;--navy:#7a3b1e;--r:12px}
 [data-t="9"]{--bg:#fbf8f0;--card:#fff;--ink:#1b2a4a;--mut:#68708b;--line:#e3dfd0;--acc:#d63a3a;--acct:#d43030;--navy:#1b3a8a;--r:8px}
 *{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:calc(env(safe-area-inset-top,0px) + 64px)}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;word-break:keep-all}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--navy);z-index:10}
-.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:var(--navy);color:#fff;display:flex;align-items:center;gap:6px;padding:4px 12px}
-.bar b{letter-spacing:.14em;font-size:13px;flex:1}.bar .sub{color:#b9c2cf;font-size:12px}
-.bar button{background:transparent;color:#fff;border-color:#ffffff44;font-size:13px;padding:0 9px;min-height:44px;min-width:40px}.bar .sub,.bar button{white-space:nowrap}@media(max-width:520px){.bar{gap:4px;padding:4px 8px}.bar b{display:none}.bar .sub{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}.bar button,.bar .back{padding:0 7px}}
-.bar .back{color:#fff;text-decoration:none;border:1px solid #ffffff44;border-radius:8px;font-size:13px;padding:0 9px;white-space:nowrap;display:inline-flex;align-items:center;min-height:44px}.bar .pri,.pri{background:var(--acct);color:var(--onacc);border-color:var(--acct)}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:var(--navy);color:#fff;display:flex;align-items:center;gap:2px;padding:4px 6px}
+.ib{flex:none;width:44px;height:44px;min-height:44px;display:inline-grid;place-items:center;border:0;background:transparent;color:inherit;border-radius:50%;padding:0;text-decoration:none;cursor:pointer}
+.ib svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.ib:active{background:#ffffff26}
+.ttl{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.25;padding:0 4px}.bar.top .ttl b{display:none}.ttl b{font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar .sub{color:#c9d1dd;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar .edt{flex:none;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid #ffffff66;background:transparent;color:#fff;font-size:13px;font-weight:600;margin:0 2px;white-space:nowrap}
+.bar .pri,.pri{background:var(--acct);color:var(--onacc);border-color:var(--acct)}
+.menu{position:absolute;right:6px;top:calc(100% + 4px);min-width:210px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 30px #0004;padding:6px;z-index:12}
+.menu button{display:flex;align-items:center;gap:12px;width:100%;min-height:46px;padding:0 12px;border:0;border-radius:10px;background:transparent;color:var(--ink);font-size:15px;text-align:left}.menu button:hover,.menu button:active{background:var(--bg)}
+.menu svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none;color:var(--mut)}
 .side{display:none}.side h4{margin:16px 0 4px;font:11px ui-monospace,monospace;letter-spacing:.14em;color:var(--acct);text-transform:uppercase}
 .side a{display:block;padding:5px 8px;border-radius:6px;color:var(--ink);text-decoration:none;font-size:14px}.side a:hover{background:var(--bg)}
 .bnav{position:fixed;left:0;right:0;bottom:0;z-index:9;display:flex;overflow-x:auto;background:var(--navy);padding:2px 8px calc(2px + env(safe-area-inset-bottom,0px))}
@@ -69,7 +75,7 @@ input[type=checkbox]{width:auto;margin:5px 0 0}label.ck{display:flex;gap:10px;pa
 .fg{height:1em;width:1.33em;vertical-align:-.12em;border-radius:2px;box-shadow:0 0 0 1px #0003;object-fit:cover}
 .load{text-align:center;padding:90px 16px;color:var(--mut)}
 .mask{position:fixed;inset:0;z-index:20;background:#000a;display:flex;align-items:center;justify-content:center;padding:16px}.dlg{width:100%;max-width:380px;margin:0}
-@media(min-width:960px){.side{display:block;position:fixed;top:46px;left:0;bottom:0;width:232px;overflow:auto;padding:12px 14px;background:var(--card);border-right:1px solid var(--line)}main{padding:0 0 30px 232px}.bnav{display:none}}
+@media(min-width:960px){.side{display:block;position:fixed;top:52px;left:0;bottom:0;width:232px;overflow:auto;padding:12px 14px;background:var(--card);border-right:1px solid var(--line)}main{padding:0 0 30px 232px}.bnav{display:none}}
 @media print{
   .bar,.bnav,.side,.sbox,.mask,.add,.acts,#admin{display:none!important}
   body{background:#fff!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
@@ -132,6 +138,14 @@ async function finish(){
   render();
 }
 addEventListener('beforeunload',e=>{if(G&&ui.edit&&JSON.stringify(S)!==last){e.preventDefault();e.returnValue=''}});
+const I={
+  back:'<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>',
+  search:'<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>',
+  more:'<svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg>',
+  share:'<svg viewBox="0 0 24 24"><path d="M12 15V4M8 8l4-4 4 4M5 13v6h14v-6"/></svg>',
+  file:'<svg viewBox="0 0 24 24"><path d="M7 3h7l4 4v14H7zM14 3v4h4M9.5 13h5M9.5 17h5"/></svg>',
+  cal:'<svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>'};
+const menu=()=>`<div class="menu" role="menu"><button role="menuitem" data-a="share">${I.share}공유</button><button role="menuitem" data-a="pdf">${I.file}PDF로 저장</button><button role="menuitem" data-a="today">${I.cal}오늘 일정으로</button></div>`;
 const RL={viewer:'보기',editor:'편집'};
 const baseUrl=f=>new URL(f,location.href).href;
 const planLink=()=>baseUrl('plan.html')+'?id='+PID+(SI&&SI.share?'&s='+SI.share:'');
@@ -245,7 +259,7 @@ function showQ(v){v=v.trim().toLowerCase();const R=[];
 function render(keep=true){
   const y=scrollY,N=S.days.length,gp=groups();
   document.documentElement.dataset.t=S.tpl;document.title=S.title||'플랜북';
-  const bar=`<div class="bar"><a class="back" href="./">← 목록</a><b>✈ PLANBOOK</b><span class="sub">${dd()} <span id="sy">${esc(ui.sync)}</span></span><button data-a="search">🔍</button><button data-a="today">오늘</button><button data-a="share">공유</button><button data-a="pdf">PDF</button>${G?`<button class="${ui.edit?'pri':''}" data-a="edit">${ui.edit?'완료':'관리'}</button>`:''}</div>`;
+  const bar=`<div class="bar${scrollY<140?' top':''}"><a class="ib back" href="./" aria-label="목록으로">${I.back}</a><div class="ttl"><b>${esc(S.title)||'플랜북'}</b><span class="sub">${dd()} <span id="sy">${esc(ui.sync)}</span></span></div><button class="ib" data-a="search" aria-label="검색">${I.search}</button>${G?`<button class="edt ${ui.edit?'pri':''}" data-a="edit">${ui.edit?'완료':'관리'}</button>`:''}<button class="ib" data-a="menu" aria-label="더보기" aria-haspopup="true">${I.more}</button>${ui.menu?menu():''}</div>`;
   if(ui.loading){$('app').innerHTML=bar+'<div class="load">✈️<br>플랜을 불러오는 중…</div>';return}
   const vis=DEF.length&&S.order.filter(k=>ui.edit||(!S.hide.includes(k)&&!emptyK(k)));
   const dl=S.days.map((d,i)=>`<a href="#d${i+1}">D${p2(i+1)} ${fl(d.city,d)} ${esc(d.city)}</a>`).join('');
@@ -272,10 +286,14 @@ function render(keep=true){
   if(keep)scrollTo(0,y);
   if($('mapbox'))initMap();
 }
+addEventListener('scroll',()=>{const b=document.querySelector('.bar');if(b)b.classList.toggle('top',scrollY<140)},{passive:true});
 document.addEventListener('click',e=>{
+  if(ui.menu&&!e.target.closest('.menu,[data-a=menu]')){ui.menu=false;document.querySelector('.menu')?.remove()}   // 메뉴 바깥을 누르면 닫기
   const b=e.target.closest('[data-a]');if(!b)return;
   const a=b.dataset.a,i=+b.dataset.i,k=b.dataset.k,s=+b.dataset.s;let ren=true,sv=true;
-  if(a==='edit'){if(ui.edit){ren=sv=false;finish()}else if(G)ui.edit=true}
+  if(ui.menu&&a!=='menu'){ui.menu=false;document.querySelector('.menu')?.remove()}
+  if(a==='menu'){ui.menu=!ui.menu;ren=sv=false;render(false)}
+  else if(a==='edit'){if(ui.edit){ren=sv=false;finish()}else if(G)ui.edit=true}
   else if(a==='search'){ren=sv=false;ui.sq=!ui.sq;render();if(ui.sq)$('q')?.focus()}
   else if(a==='tpl')S.tpl=i;
   else if(a==='smv'){const j=i+s;if(j>=0&&j<S.order.length)[S.order[i],S.order[j]]=[S.order[j],S.order[i]]}

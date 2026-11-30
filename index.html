@@ -17,27 +17,31 @@
 [data-t="8"]{--bg:#f6ecdd;--card:#fffaf1;--ink:#43281a;--mut:#82644c;--line:#e4d2b6;--acc:#c2562a;--acct:#ae4d26;--navy:#7a3b1e;--r:12px}
 [data-t="9"]{--bg:#fbf8f0;--card:#fff;--ink:#1b2a4a;--mut:#68708b;--line:#e3dfd0;--acc:#d63a3a;--acct:#d43030;--navy:#1b3a8a;--r:8px}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
-body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--navy);z-index:10}
-.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:var(--navy);color:#fff;display:flex;align-items:center;gap:6px;padding:4px 12px}
-.bar b{letter-spacing:.14em;font-size:13px;flex:1}.bar .sub{color:#b9c2cf;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:40vw}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;word-break:keep-all}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:var(--bg);color:var(--ink);display:flex;align-items:center;gap:8px;padding:6px 16px;border-bottom:1px solid var(--line)}
+.bar .brand{font-weight:800;font-size:16px;flex:1;white-space:nowrap}.bar .sub{color:var(--mut);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:34vw}
 button{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:6px 12px;min-height:40px;cursor:pointer}
-.bar button{background:transparent;color:#fff;border-color:#ffffff44;font-size:13px;padding:0 10px;min-height:44px;min-width:44px;white-space:nowrap}.bar .pri,.pri{background:var(--acct);color:var(--onacc);border-color:var(--acct)}
-main{max-width:640px;margin:0 auto;padding:22px 16px calc(40px + env(safe-area-inset-bottom,0px))}
+.bar .edt{flex:none;min-height:40px;padding:0 14px;border-radius:999px;font-size:13px;font-weight:600;white-space:nowrap}.pri{background:var(--acct);color:var(--onacc);border-color:var(--acct)}
+.av{flex:none;width:44px;height:44px;min-height:44px;border-radius:50%;border:0;padding:0;background:var(--acct);color:var(--onacc);font-weight:800;font-size:16px}
+main{overflow-wrap:anywhere;max-width:640px;margin:0 auto;padding:20px 16px calc(100px + env(safe-area-inset-bottom,0px))}
 h1{margin:0 0 4px;font-family:var(--fh);font-size:24px}.mut{color:var(--mut);font-size:14px}
 .list{display:grid;gap:12px;margin-top:16px}
-.pb{display:flex;overflow:hidden;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:var(--r)}
-.pb .lk{display:flex;flex:1;min-width:0;color:inherit;text-decoration:none}
-.pb .th{flex:none;width:92px;background:linear-gradient(160deg,var(--navy),color-mix(in srgb,var(--navy),#fff 16%)) center/cover;border-right:2px dashed var(--line);display:flex;align-items:center;justify-content:center;font-size:30px}
-.pb .in{flex:1;min-width:0;padding:12px 14px}.pb h2{margin:0;font-family:var(--fh);font-size:18px}
-.pb p{margin:2px 0 0;font-size:13px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.pb .dt{display:inline-block;margin-top:6px;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--acct)}
+.pb{display:flex;overflow:hidden;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:16px}
+.pb .lk{display:flex;align-items:center;gap:14px;flex:1;min-width:0;padding:14px;color:inherit;text-decoration:none}
+.pb .th{flex:none;width:56px;height:56px;border-radius:14px;background:var(--bg);border:1px solid var(--line);display:grid;place-items:center;font-size:28px}
+.pb .in{flex:1;min-width:0}.pb h2{margin:0;font-family:var(--fh);font-size:17px;line-height:1.3}
+.pb p{margin:2px 0 0;font-size:14px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pb .meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px}.pb .dt{font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--mut)}
+.pill{display:inline-flex;align-items:center;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:700;background:var(--bg);color:var(--ink);border:1px solid var(--line)}.pill.dd{background:var(--acct);color:var(--onacc);border-color:var(--acct)}
+.chev{flex:none;color:var(--mut);font-size:24px;line-height:1}
 .ed{display:flex;align-items:center;padding:6px}.dng{color:var(--warn)}
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px}
-.add{width:100%;border-style:dashed;margin-top:12px;padding:12px}
-.login{text-align:center;padding-top:56px}.login h1{font-size:30px}
-.login .btns{display:grid;gap:10px;max-width:320px;margin:28px auto 0}
-.sb{display:block;padding:12px 14px;border-radius:10px;font-weight:700;text-decoration:none;border:1px solid var(--line)}
+.fab{position:fixed;right:16px;bottom:calc(20px + env(safe-area-inset-bottom,0px));width:56px;height:56px;min-height:56px;border-radius:50%;border:0;padding:0;background:var(--acct);color:var(--onacc);box-shadow:0 6px 18px #0004;display:grid;place-items:center;z-index:8}.fab svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
+.login{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh;padding:0 24px calc(20px + env(safe-area-inset-bottom,0px));text-align:center}
+.login .grp{margin:auto 0;padding:32px 0}.login .mark{width:72px;height:72px;border-radius:22px;margin:0 auto 20px;background:linear-gradient(160deg,var(--navy),color-mix(in srgb,var(--navy),#fff 18%));color:#fff;display:grid;place-items:center;font-size:34px;box-shadow:0 8px 22px #0003}.login h1{font-size:26px}.login .legal{margin:0}
+.login .btns{display:grid;gap:10px;max-width:340px;margin:28px auto 0}
+.sb{display:block;padding:15px 14px;border-radius:10px;font-weight:700;text-decoration:none;border:1px solid var(--line)}
 .sb.g{background:#fff;color:#1f1f1f;border-color:#dadce0}.sb.k{background:#fee500;color:#191919;border-color:#fee500}
 .sec{font-size:15px;margin:26px 0 0;color:var(--mut)}
 .mask{position:fixed;inset:0;z-index:20;background:#000a;display:flex;align-items:center;justify-content:center;padding:16px}.dlg{width:100%;max-width:380px;margin:0}
@@ -77,18 +81,18 @@ const clearLocal=()=>['pb_token','pb_name','pb_list'].forEach(LS.del);
 const RL={viewer:'보기 전용',editor:'편집 가능'};
 const card=(p,shared)=>{
   const t=Number.isInteger(+p.tpl)&&+p.tpl>=0&&+p.tpl<10?+p.tpl:0,dd=dday(p.start);
-  const badge=shared?` · <b>${RL[p.role]||''}</b>`:(p.access==='view'?' · 🔗 링크 공유':p.access==='edit'?' · ✏️ 링크 편집':'');
-  return `<div class="pb" data-t="${t}"><a class="lk" href="plan.html?id=${esc(p.id)}"><div class="th">${TE[t]}</div><div class="in"><h2>${esc(p.title)||'제목 없는 플랜북'}</h2>${p.sub?`<p>${esc(p.sub)}</p>`:''}<span class="dt">${esc(p.start||'')}${dd?' · '+dd:''}${badge}</span></div></a>${ui.edit?`<div class="ed"><button class="dng" data-a="${shared?'leave':'del'}" data-id="${esc(p.id)}">${shared?'나가기':'삭제'}</button></div>`:''}</div>`;
+  const tag=shared?(RL[p.role]||''):(p.access==='view'?'링크 공유':p.access==='edit'?'링크 편집':'');
+  return `<div class="pb"><a class="lk" href="plan.html?id=${esc(p.id)}"><div class="th">${TE[t]}</div><div class="in"><h2>${esc(p.title)||'제목 없는 플랜북'}</h2>${p.sub?`<p>${esc(p.sub)}</p>`:''}<div class="meta"><span class="dt">${esc(p.start||'')}</span>${dd?`<span class="pill dd">${dd}</span>`:''}${tag?`<span class="pill">${tag}</span>`:''}</div></div>${ui.edit?'':'<span class="chev" aria-hidden="true">›</span>'}</a>${ui.edit?`<div class="ed"><button class="dng" data-a="${shared?'leave':'del'}" data-id="${esc(p.id)}">${shared?'나가기':'삭제'}</button></div>`:''}</div>`;
 };
 function render(){
   let bar,main;
   if(!T){
-    bar='<div class="bar"><b>✈ PLANBOOK</b></div>';
-    main=`<main class="login"><h1>귤율 여행 플랜북</h1>${ui.invite?`<div class="card" style="max-width:320px;margin:18px auto 0"><b>${esc(ui.invite.title)||'제목 없는 플랜북'}</b><div class="mut">플랜북에 초대되었습니다 · ${RL[ui.invite.role]}<br>로그인하면 바로 참여합니다</div></div>`:'<div class="mut">로그인하면 내가 만든 플랜북이 모두 보입니다</div>'}<div class="btns"><a class="sb g" href="${startUrl('google')}">Google로 계속하기</a><a class="sb k" href="${startUrl('kakao')}">카카오로 계속하기</a></div><p class="alt">카카오톡 앱이 열리지 않거나 오래 걸리면 <a href="${startUrl('kakao',true)}">카카오계정(아이디·비밀번호)으로 로그인</a></p><p class="legal">로그인하면 <a href="terms.html">이용약관</a>과 <a href="privacy.html">개인정보처리방침</a>에 동의한 것으로 봅니다.</p>${ui.msg?`<div class="msg">${esc(ui.msg)}</div>`:''}</main>`;
+    bar='';
+    main=`<main class="login"><div class="grp"><div class="mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg></div><h1>귤율 여행 플랜북</h1>${ui.invite?`<div class="card" style="max-width:320px;margin:18px auto 0"><b>${esc(ui.invite.title)||'제목 없는 플랜북'}</b><div class="mut">플랜북에 초대되었습니다 · ${RL[ui.invite.role]}<br>로그인하면 바로 참여합니다</div></div>`:'<div class="mut">로그인하면 내가 만든 플랜북이 모두 보입니다</div>'}<div class="btns"><a class="sb g" href="${startUrl('google')}">Google로 계속하기</a><a class="sb k" href="${startUrl('kakao')}">카카오로 계속하기</a></div><p class="alt">카카오톡 앱이 열리지 않거나 오래 걸리면 <a href="${startUrl('kakao',true)}">카카오계정(아이디·비밀번호)으로 로그인</a></p>${ui.msg?`<div class="msg">${esc(ui.msg)}</div>`:''}</div><p class="legal">로그인하면 <a href="terms.html">이용약관</a>과 <a href="privacy.html">개인정보처리방침</a>에 동의한 것으로 봅니다.</p></main>`;
   }else{
-    bar=`<div class="bar"><b>✈ PLANBOOK</b><span class="sub">${esc(ui.name)}</span><button class="${ui.edit?'pri':''}" data-a="edit">${ui.edit?'완료':'관리'}</button><button data-a="acct">계정</button></div>`;
+    bar=`<div class="bar"><span class="brand"><svg viewBox="0 0 24 24" width="18" height="18" style="vertical-align:-3px;margin-right:6px" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg>귤율 여행</span><span class="sub">${esc(ui.name)}</span><button class="edt ${ui.edit?'pri':''}" data-a="edit">${ui.edit?'완료':'관리'}</button><button class="av" data-a="acct" aria-label="계정">${esc([...(ui.name||'나')][0])}</button></div>`;
     const L=ui.list,SH=ui.shared||[];
-    main=`<main><h1>귤율 여행 플랜북</h1><div class="mut">${L?L.length+'개의 플랜북':''}${ui.offline?' · 오프라인 (마지막으로 본 목록)':''}</div><div class="list">${L?(L.length?L.map(x=>card(x,false)).join(''):'<div class="card mut">아직 플랜북이 없습니다. 아래 버튼으로 첫 플랜북을 만들어 보세요.</div>'):`<div class="card mut">${ui.loading?'불러오는 중…':'목록을 불러오지 못했습니다'}</div>`}</div><button class="add" data-a="new">＋ 새 플랜북</button>${SH.length?`<h2 class="sec">공유받은 플랜북</h2><div class="list">${SH.map(x=>card(x,true)).join('')}</div>`:''}${ui.msg?`<div class="msg">${esc(ui.msg)}</div>`:''}</main>`;
+    main=`<main><h1>귤율 여행 플랜북</h1><div class="mut">${L?L.length+'개의 플랜북':''}${ui.offline?' · 오프라인 (마지막으로 본 목록)':''}</div><div class="list">${L?(L.length?L.map(x=>card(x,false)).join(''):'<div class="card mut">아직 플랜북이 없습니다. 오른쪽 아래 + 버튼으로 첫 플랜북을 만들어 보세요.</div>'):`<div class="card mut">${ui.loading?'불러오는 중…':'목록을 불러오지 못했습니다'}</div>`}</div><button class="fab" data-a="new" aria-label="새 플랜북"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>${SH.length?`<h2 class="sec">공유받은 플랜북</h2><div class="list">${SH.map(x=>card(x,true)).join('')}</div>`:''}${ui.msg?`<div class="msg">${esc(ui.msg)}</div>`:''}</main>`;
   }
   const foot=T?'<p class="legal">© 귤율 여행 플랜북 · <a href="terms.html">이용약관</a> · <a href="privacy.html">개인정보처리방침</a></p>':'';
   $('app').innerHTML=bar+main.replace(/<\/main>$/,foot+'</main>')+dialogs();
