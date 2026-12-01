@@ -86,8 +86,9 @@ input[type=checkbox]{width:auto;margin:5px 0 0}label.ck{display:flex;gap:10px;pa
 <body><div id="app"></div>
 <script>
 const API='https://planbook-admin.sukzzang0907.workers.dev/',$=id=>document.getElementById(id);
-const PID=new URLSearchParams(location.search).get('id')||'';
-if(!/^[a-z0-9]{12}$/.test(PID))location.replace('./');
+let PID=new URLSearchParams(location.search).get('id')||'';
+let NEW=!PID&&new URLSearchParams(location.search).has('new');   // 목록의 + 버튼: 완료(저장)를 눌러야 서버에 만들어지고 목록에 나타난다
+if(!NEW&&!/^[a-z0-9]{12}$/.test(PID))location.replace('./');
 const SH=new URLSearchParams(location.search).get('s')||'';
 const TK=(()=>{try{return localStorage.getItem('pb_token')}catch{return null}})();
 let dead=false,ROLE='viewer',REV=0,SI=null;
@@ -122,6 +123,11 @@ const call=async(path,method='GET',data)=>{
 const qs=()=>SH?'?s='+encodeURIComponent(SH):'';
 async function commit(){
   note('저장 중…');const snap=JSON.stringify(S);
+  if(NEW){   // 처음 저장할 때 서버에 만들고, 주소를 실제 플랜북 주소로 바꾼다
+    try{const j=await call('api/plans','POST',{data:S});PID=j.id;REV=1;NEW=false;last=snap;history.replaceState(null,'','plan.html?id='+PID);note('저장됨 · 목록에 추가했습니다')}
+    catch(e){note(e.body&&e.body.error==='limit'?'저장 실패: 플랜북은 최대 50개까지 만들 수 있습니다':'저장 실패: '+e.message)}
+    return;
+  }
   try{const j=await call('api/plans/'+PID+qs(),'PUT',{data:S,rev:REV});last=snap;REV=j.rev;note('저장됨')}
   catch(e){
     if(e.status===409&&e.body&&e.body.data){
@@ -130,10 +136,10 @@ async function commit(){
     }else note('저장 실패: '+e.message)
   }
 }
-const save=()=>{if(G&&ui.edit&&JSON.stringify(S)!==last)note('저장 안 됨 · 완료를 누르면 저장됩니다')};
+const save=()=>{if(G&&ui.edit&&JSON.stringify(S)!==last)note(NEW?'저장 안 됨 · 완료를 누르면 목록에 추가됩니다':'저장 안 됨 · 완료를 누르면 저장됩니다')};
 async function finish(){
-  if(G&&JSON.stringify(S)!==last)await commit();
-  if(!G||JSON.stringify(S)===last)ui.edit=false;
+  if(G&&(NEW||JSON.stringify(S)!==last))await commit();
+  if(!G||(!NEW&&JSON.stringify(S)===last))ui.edit=false;
   render();
 }
 addEventListener('beforeunload',e=>{if(G&&ui.edit&&JSON.stringify(S)!==last){e.preventDefault();e.returnValue=''}});
@@ -302,7 +308,7 @@ document.addEventListener('click',e=>{
   else if(a==='mday'){ui.mapDay=i;sv=false}
   else if(a==='geo'){ren=sv=false;geo()}
   else if(a==='today'){const n=Math.round((today()-dt(0))/864e5);$('d'+(n>=0&&n<S.days.length?n+1:1))?.scrollIntoView();ren=sv=false}
-  else if(a==='share'){ren=sv=false;if(ROLE==='owner')loadShare(true).catch(x=>note('공유 정보를 불러오지 못했습니다'));else cp(location.href,'링크 복사됨')}
+  else if(a==='share'){ren=sv=false;if(NEW)note('먼저 완료를 눌러 저장하면 공유할 수 있습니다');else if(ROLE==='owner')loadShare(true).catch(x=>note('공유 정보를 불러오지 못했습니다'));else cp(location.href,'링크 복사됨')}
   else if(a==='shclose'){ui.dlg=null}
   else if(a==='shcopy'){ren=sv=false;cp(planLink(),'링크 복사됨')}
   else if(a==='rqok'){ren=sv=false;shAct(()=>call('api/plans/'+PID+'/requests/'+b.dataset.uid,'PUT',{role:b.dataset.r}),'rq')}
@@ -342,7 +348,8 @@ document.addEventListener('drop',e=>{const t=e.target.closest&&e.target.closest(
 render(false);
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 const CK='pb_c_'+PID;
-call('api/plans/'+PID+(SH?'?s='+encodeURIComponent(SH):'')).then(j=>{
+if(NEW){ROLE='owner';G={role:'owner'};ui.edit=true;ui.loading=false;ui.sync='새 플랜북 · 완료를 누르면 목록에 추가됩니다';render(false)}
+else call('api/plans/'+PID+(SH?'?s='+encodeURIComponent(SH):'')).then(j=>{
   ROLE=j.role;REV=j.rev;if(j.role==='owner'||j.role==='editor')G={role:j.role};
   if(j.data&&Array.isArray(j.data.days)&&!ui.edit){S=norm(j.data);last=JSON.stringify(S)}
   try{localStorage.setItem(CK,JSON.stringify(j.data))}catch{}
