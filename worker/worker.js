@@ -215,7 +215,7 @@ export default{async fetch(req,env){
   const sum=d=>[String(d.title||'').slice(0,200),String(d.sub||'').slice(0,200),String(d.start||'').slice(0,10),Number.isInteger(+d.tpl)&&+d.tpl>=0&&+d.tpl<10?+d.tpl:0];
 
   if(path==='/api/plans'&&m==='GET'){
-    const mine=await env.DB.prepare('SELECT id,title,sub,start,tpl,updated,access FROM plans WHERE owner_id=? ORDER BY updated DESC').bind(me.id).all();
+    const mine=await env.DB.prepare('SELECT id,title,sub,start,tpl,updated,access,(SELECT COUNT(*) FROM plan_requests r WHERE r.plan_id=plans.id) req FROM plans WHERE owner_id=? ORDER BY updated DESC').bind(me.id).all();
     const shared=await env.DB.prepare('SELECT p.id,p.title,p.sub,p.start,p.tpl,p.updated,m.role FROM plan_members m JOIN plans p ON p.id=m.plan_id WHERE m.user_id=? ORDER BY p.updated DESC').bind(me.id).all();
     return J({plans:mine.results,shared:shared.results});
   }
@@ -243,10 +243,10 @@ export default{async fetch(req,env){
       if(!role&&s&&p.share&&p.access==='view'&&same(s,p.share))role='viewer';
     }
   }
-  // 액세스 권한 요청: 로그인한 사람이 구성원이 아닐 때 (링크로 보기만 하는 사람의 편집 요청 포함)
+  // 액세스 권한 요청: 로그인한 사람이 구성원이 아니거나 보기 권한만 있을 때 (링크로 보는 사람·보기 구성원의 편집 요청 포함)
   if(sub==='requests'&&!subid&&m==='POST'){
     if(!p)return J({error:'not_found'},404);
-    if(isMember)return J({ok:true,role});
+    if(isMember&&role!=='viewer')return J({ok:true,role});
     const c=await env.DB.prepare('SELECT COUNT(*) n FROM plan_requests WHERE plan_id=?').bind(pid).first();
     const had=await env.DB.prepare('SELECT 1 x FROM plan_requests WHERE plan_id=? AND user_id=?').bind(pid,me.id).first();
     if(!had&&c.n>=MAXREQ)return J({error:'limit'},400);
@@ -271,6 +271,7 @@ export default{async fetch(req,env){
         out.members=(await env.DB.prepare('SELECT m.user_id id,u.name,(SELECT i.provider FROM identities i WHERE i.user_id=u.id ORDER BY i.id LIMIT 1) provider,m.role FROM plan_members m JOIN users u ON u.id=m.user_id WHERE m.plan_id=? ORDER BY m.added').bind(pid).all()).results;
         out.requests=(await env.DB.prepare('SELECT r.user_id id,u.name,(SELECT i.provider FROM identities i WHERE i.user_id=u.id ORDER BY i.id LIMIT 1) provider,r.created FROM plan_requests r JOIN users u ON u.id=r.user_id WHERE r.plan_id=? ORDER BY r.created').bind(pid).all()).results;
       }
+      else if(role==='viewer'&&me)out.requested=!!(await env.DB.prepare('SELECT 1 x FROM plan_requests WHERE plan_id=? AND user_id=?').bind(pid,me.id).first());   // 편집 요청을 이미 보냈는지
       return J(out);
     }
     if(m==='PUT'){
@@ -314,8 +315,8 @@ export default{async fetch(req,env){
     if(!rq)return J({error:'not_found'},404);
     if(m==='PUT'){   // 승인: 뷰어 또는 편집자로 구성원에 추가
       const b=await body();if(!b||!['viewer','editor'].includes(b.role))return J({error:'data'},400);
-      const c=await env.DB.prepare('SELECT COUNT(*) n FROM plan_members WHERE plan_id=?').bind(pid).first();
-      if(c.n>=MAXMEMBERS)return J({error:'limit'},400);
+      const c=await env.DB.prepare('SELECT COUNT(*) n,SUM(user_id=?) me FROM plan_members WHERE plan_id=?').bind(+subid,pid).first();
+      if(!c.me&&c.n>=MAXMEMBERS)return J({error:'limit'},400);   // 이미 구성원(보기→편집 요청)이면 인원 수는 그대로
       await env.DB.batch([
         env.DB.prepare('INSERT INTO plan_members(plan_id,user_id,role,added) VALUES(?,?,?,?) ON CONFLICT(plan_id,user_id) DO UPDATE SET role=excluded.role').bind(pid,+subid,b.role,now()),
         env.DB.prepare('DELETE FROM plan_requests WHERE plan_id=? AND user_id=?').bind(pid,+subid)]);
