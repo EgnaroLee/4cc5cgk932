@@ -271,7 +271,7 @@ async function initMap(){
   if(!$('mapbox'))return;
   try{M&&M.remove()}catch(e){}
   M=L.map(el,{scrollWheelZoom:false}).setView([25,10],2);
-  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(M);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,referrerPolicy:'origin',attribution:'&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors'}).addTo(M);
   const pts=[];
   S.days.forEach((d,i)=>{if(ui.mapDay>=0&&ui.mapDay!==i)return;const c=PAL[i%8],ln=[];
     d.items.forEach((t,j)=>{if(t.lat==null)return;const ll=[t.lat,t.lng];ln.push(ll);pts.push(ll);
@@ -284,7 +284,7 @@ async function geo(){
   if(!todo.length){note('새로 불러올 장소가 없습니다');return}
   for(let n=0;n<todo.length;n++){
     note(`위치 확인 중 ${n+1}/${todo.length}`);const t=todo[n];
-    try{const r=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q='+encodeURIComponent(t.place));const j=await r.json();if(j[0]){t.lat=+(+j[0].lat).toFixed(5);t.lng=+(+j[0].lon).toFixed(5)}else t.nf=1}catch(e){note('위치 확인 실패 (네트워크)');break}
+    try{const r=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q='+encodeURIComponent(t.place),{referrerPolicy:'origin'});const j=await r.json();if(j[0]){t.lat=+(+j[0].lat).toFixed(5);t.lng=+(+j[0].lon).toFixed(5)}else t.nf=1}catch(e){note('위치 확인 실패 (네트워크)');break}
     await new Promise(r=>setTimeout(r,1100));
   }
   note('위치 확인 완료 · 완료를 눌러 저장하세요');render();
