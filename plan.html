@@ -2,7 +2,7 @@
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; img-src 'self' data: https://cdn.jsdelivr.net https://tile.openstreetmap.org; connect-src 'self' https://planbook-admin.sukzzang0907.workers.dev https://nominatim.openstreetmap.org; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://cdn.jsdelivr.net; connect-src 'self' https://planbook-admin.sukzzang0907.workers.dev; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <title>플랜북</title>
 <style>
@@ -78,9 +78,6 @@ select{width:auto}textarea{min-height:70px}.row{display:flex;gap:6px;align-items
 input[type=checkbox]{width:auto;margin:5px 0 0}label.ck{display:flex;gap:10px;padding:5px 0}.done span{text-decoration:line-through;color:var(--mut)}
 .tp{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:4px 0}.tp .sub{flex:0 0 100%}.tp select,.tp input{width:auto}
 .dimg{height:150px;border-radius:var(--r);background:var(--line) center/cover;margin-bottom:12px}
-.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px}.chip{flex:none;border-radius:999px;font-size:13px;padding:5px 12px}.chip.on{background:var(--acct);color:var(--onacc);border-color:var(--acct)}
-#mapbox{position:relative;z-index:0;height:380px;border-radius:var(--r);border:1px solid var(--line);margin-bottom:8px}
-.mk{width:24px;height:24px;border-radius:50%;color:#fff;font:700 12px/20px system-ui;text-align:center;border:2px solid #fff;box-shadow:0 1px 4px #0006}
 .hl{text-decoration:none;color:inherit}.hl ul{margin:6px 0 8px;padding:0;list-style:none}.hl li{padding:2px 0;font-size:15px}.kb{flex:none;padding:0 4px;font-size:13px;align-items:center;gap:4px;white-space:nowrap}.kb input{margin:0}
 .fmeta{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.fk{background:var(--acct);color:var(--onacc);border-radius:999px;padding:0 9px;font-size:12px;font-weight:700}
 .fv>div{display:flex;flex-direction:column;min-width:0}.fv .ft{font:700 15px/1.3 system-ui,sans-serif;color:var(--acct);font-variant-numeric:tabular-nums}.fv small{font-size:12px;color:var(--mut)}
@@ -111,12 +108,11 @@ if(!NEW&&!/^[a-z0-9]{12}$/.test(PID))location.replace('./');
 const SH=new URLSearchParams(location.search).get('s')||'';
 const TK=(()=>{try{return localStorage.getItem('pb_token')}catch{return null}})();
 let dead=false,ROLE='',REV=0,SI=null,NRQ=0,RQ=false;   // NRQ: 소유자에게 온 대기 요청 수, RQ: 보기 사용자가 편집 요청을 보냈는지
-const DEF=['map','glance','flights','hotels','days','tickets','transport','shop','prep','tips'];
-const IC={map:'🗺️',glance:'🗓️',flights:'✈️',hotels:'🏨',days:'📅',tickets:'🎫',transport:'🚇',shop:'🛍️',prep:'🧳',tips:'💡'};
-const LB={map:'통합 지도',glance:'주요 일정',flights:'항공편',hotels:'숙소',days:'Day 상세',tickets:'e-티켓',transport:'대중교통',shop:'쇼핑&기념품',prep:'준비물',tips:'팁'};
-const EN={map:'map',glance:'highlights',flights:'flights',hotels:'accommodation',tickets:'tickets',transport:'transportation',shop:'shopping',prep:'checklist',tips:'local tips'};
+const DEF=['glance','flights','hotels','days','tickets','transport','shop','prep','tips'];
+const IC={glance:'🗓️',flights:'✈️',hotels:'🏨',days:'📅',tickets:'🎫',transport:'🚇',shop:'🛍️',prep:'🧳',tips:'💡'};
+const LB={glance:'주요 일정',flights:'항공편',hotels:'숙소',days:'Day 상세',tickets:'e-티켓',transport:'대중교통',shop:'쇼핑&기념품',prep:'준비물',tips:'팁'};
+const EN={glance:'highlights',flights:'flights',hotels:'accommodation',tickets:'tickets',transport:'transportation',shop:'shopping',prep:'checklist',tips:'local tips'};
 const TP=['✈️ 보딩패스','🛫 공항 전광판','🧳 빈티지 캐리어','🗼 파리 감성','🌊 지중해','🌴 트로피컬','🌃 도쿄 네온','⛰️ 북유럽','🏜️ 사파리','📮 에어메일'];
-const PAL=['#e4572e','#17bebb','#e0a800','#76b041','#8e6bbf','#f28482','#3a86ff','#fb8500'];
 const SC={hotels:'name:숙소명,city:도시,ci:체크인:dt,co:체크아웃:dt,addr:주소',flights:'kind:구분,no:편명,date:날짜:d,from:출발 공항,dep:출발 시각:t,to:도착 공항,arr:도착 시각:t,plus:도착일:p',tickets:'title:이름,date:일시:dt,note:메모,url:티켓 링크',shop:'name:이름,city:도시,type:분류,addr:주소',transport:'city:도시,text:이동 안내',items:'time:시간:t,title:제목,place:장소 (지도 검색어),note:메모',foods:'name:이름,cat:분류,rate:평점,note:소개'};
 const FLS='🇰🇷 서울 부산 제주 한국;🇯🇵 도쿄 오사카 교토 후쿠오카 삿포로 오키나와 나고야 일본;🇹🇭 방콕 치앙마이 푸켓 파타야 태국;🇻🇳 하노이 다낭 호치민 푸꾸옥 나트랑 달랏 베트남;🇸🇬 싱가포르;🇲🇾 쿠알라룸푸르 코타키나발루 말레이시아;🇵🇭 세부 마닐라 보라카이 필리핀;🇮🇩 발리 자카르타 인도네시아;🇭🇰 홍콩;🇲🇴 마카오;🇹🇼 타이베이 타이페이 대만;🇨🇳 상하이 베이징 중국;🇫🇷 파리 니스 리옹 마르세유 스트라스부르 프랑스;🇪🇸 바르셀로나 마드리드 세비야 그라나다 발렌시아 스페인;🇮🇹 로마 밀라노 베네치아 피렌체 나폴리 이탈리아;🇬🇧 런던 에딘버러 영국;🇮🇪 더블린;🇳🇱 암스테르담 네덜란드;🇧🇪 브뤼셀 벨기에;🇩🇪 베를린 뮌헨 프랑크푸르트 독일;🇨🇭 취리히 인터라켄 루체른 제네바 스위스;🇦🇹 빈 잘츠부르크 할슈타트 오스트리아;🇨🇿 프라하 체코;🇭🇺 부다페스트 헝가리;🇵🇱 바르샤바 크라쿠프 폴란드;🇵🇹 리스본 포르투 포르투갈;🇬🇷 아테네 산토리니 그리스;🇹🇷 이스탄불 튀르키예 터키;🇦🇪 두바이 아부다비;🇩🇰 코펜하겐;🇸🇪 스톡홀름;🇳🇴 오슬로;🇫🇮 헬싱키;🇮🇸 레이캬비크 아이슬란드;🇭🇷 두브로브니크 자그레브 크로아티아;🇺🇸 뉴욕 로스앤젤레스 LA 샌프란시스코 라스베이거스 하와이 호놀룰루 시애틀 미국;🇨🇦 밴쿠버 토론토 캐나다;🇦🇺 시드니 멜버른 호주;🇳🇿 오클랜드 퀸스타운 뉴질랜드;🇬🇺 괌;🇲🇵 사이판;🇪🇬 카이로 이집트;🇲🇦 마라케시 모로코;🇿🇦 케이프타운;🇲🇽 멕시코시티 칸쿤 멕시코;🇧🇷 리우 브라질;🇲🇻 몰디브;🇮🇳 델리 인도;🇳🇵 카트만두 네팔;🇲🇳 울란바토르 몽골;🇷🇺 모스크바 블라디보스토크 러시아';
 const FM={};FLS.split(';').forEach(g=>{const [f,...k]=g.split(' ');k.forEach(x=>FM[x]=f)});
@@ -129,12 +125,11 @@ const blank=()=>({title:'',sub:'',kicker:'',code:'',start:'',airline:'',overview
 const norm=o=>{const d=blank();for(const k in d)if(o[k]==null)o[k]=d[k];
   o.cover='';o.days.forEach(x=>{x.foods||=[];x.items||=[];delete x.img});
   const od=Array.isArray(o.order)?o.order.filter(k=>DEF.includes(k)):[];
-  if(od.length&&!od.includes('map'))od.unshift('map');
   o.order=[...od,...DEF.filter(k=>!od.includes(k))];o.hide=Array.isArray(o.hide)?o.hide:[];
   o.tpl=Number.isInteger(+o.tpl)&&+o.tpl>=0&&+o.tpl<10?+o.tpl:0;
   o.hotels.forEach(h=>{delete h.conf});o.flights.forEach(fmig);o.check.forEach(c=>{c.g||='필수'});delete o.acc;delete o.navy;delete o.people;return o};
-let S=blank(),ui={edit:false,msg:'',sync:'',dlg:null,loading:true,mapDay:-1,sq:false};
-let G=null,sha=null,last=JSON.stringify(S),DR=null,M=null;
+let S=blank(),ui={edit:false,msg:'',sync:'',dlg:null,loading:true,sq:false};
+let G=null,sha=null,last=JSON.stringify(S),DR=null;
 const note=t=>{ui.sync=t;const e=$('sy');if(e)e.textContent=t};
 const call=async(path,method='GET',data)=>{
   const r=await fetch(API+path,{method,headers:{...(data!==undefined?{'Content-Type':'application/json'}:{}),...(TK?{Authorization:'Bearer '+TK}:{})},body:data!==undefined?JSON.stringify(data):undefined});
@@ -275,34 +270,8 @@ const day=(d,i)=>{const p=`days.${i}`;
   const head=`<div class="dh"><h2 class="dd">${ds?`${ds}<small>${dwk(i)}</small>`:`Day ${p2(i+1)}`}</h2><div class="dm">${ds?`<span class="dn">Day ${p2(i+1)}</span>`:''}<div class="sub">${ymd?ymd+' · ':''}<span class="dc">${fl(d.city,d)} ${ui.edit?'':esc(d.city)}</span></div></div></div>`;
   return `<section id="d${i+1}"><div class="dcard">${head}<div class="db">${ed}${ui.edit?itemsEd(d,i):`<div class="tls">${d.items.map(V.items).join('')}</div>`}${d.foods.length||ui.edit?`<h3>🍽️ 추천 맛집 ${d.foods.length}</h3>`+lst(p+'.foods','foods'):''}</div></div></section>`};
 const prep=()=>['필수','기타'].map(g=>{const a=S.check.map((c,i)=>[c,i]).filter(([c])=>c.g===g);return a.length||ui.edit?`<h3>${g} ${a.length}개</h3><div class="card">`+a.map(([c,i])=>ui.edit?`<div class="row">${inp(`check.${i}.t`,c.t,'준비물')}<select data-p="check.${i}.g"><option ${g==='필수'?'selected':''}>필수</option><option ${g==='기타'?'selected':''}>기타</option></select><button class="dng" data-a="del" data-k="check" data-i="${i}">×</button></div>`:`<label class="ck ${c.done?'done':''}"><input type="checkbox" data-a="chk" data-i="${i}" ${c.done?'checked':''}><span>${esc(c.t)}</span></label>`).join('')+'</div>':''}).join('')+(ui.edit?'<button class="add" data-a="addck">+ 준비물 추가</button>':'');
-const emptyK=k=>({map:!S.days.some(d=>d.items.some(t=>t.lat!=null)),glance:!S.days.some(d=>d.items.some(t=>t.key)),flights:!S.flights.length,hotels:!S.hotels.length,days:!S.days.length,tickets:!S.tickets.length,transport:!S.transport.length,shop:!S.shop.length,prep:!S.check.length,tips:!S.tips.trim()})[k];
+const emptyK=k=>({glance:!S.days.some(d=>d.items.some(t=>t.key)),flights:!S.flights.length,hotels:!S.hotels.length,days:!S.days.length,tickets:!S.tickets.length,transport:!S.transport.length,shop:!S.shop.length,prep:!S.check.length,tips:!S.tips.trim()})[k];
 function moveItem(d1,i1,d2,i2){const [it]=S.days[d1].items.splice(i1,1);if(d1===d2&&i1<i2)i2--;S.days[d2].items.splice(i2,0,it)}
-const CDN='https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/';
-const lf=()=>window.L?Promise.resolve():new Promise((ok,no)=>{if(!$('lfc')){const l=document.createElement('link');l.id='lfc';l.rel='stylesheet';l.href=CDN+'leaflet.css';document.head.appendChild(l)}const s=document.createElement('script');s.src=CDN+'leaflet.js';s.onload=ok;s.onerror=no;document.head.appendChild(s)});
-async function initMap(){
-  const el=$('mapbox');if(!el)return;
-  try{await lf()}catch(e){el.innerHTML='<p class="sub" style="padding:16px">지도를 불러오지 못했습니다. 인터넷 연결을 확인하세요.</p>';return}
-  if(!$('mapbox'))return;
-  try{M&&M.remove()}catch(e){}
-  M=L.map(el,{scrollWheelZoom:false}).setView([25,10],2);
-  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,referrerPolicy:'origin',attribution:'&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors'}).addTo(M);
-  const pts=[];
-  S.days.forEach((d,i)=>{if(ui.mapDay>=0&&ui.mapDay!==i)return;const c=PAL[i%8],ln=[];
-    d.items.forEach((t,j)=>{if(t.lat==null)return;const ll=[t.lat,t.lng];ln.push(ll);pts.push(ll);
-      L.marker(ll,{icon:L.divIcon({className:'',html:`<div class="mk" style="background:${c}">${j+1}</div>`,iconSize:[24,24]})}).addTo(M).bindPopup(`<b>D${i+1} · ${esc(t.title)}</b><br>${esc(t.time)} ${esc(t.place)}<br><a href="#d${i+1}">Day ${i+1} 일정 보기</a>`)});
-    if(ln.length>1)L.polyline(ln,{color:c,weight:3,opacity:.7,dashArray:'6 6'}).addTo(M)});
-  if(pts.length)M.fitBounds(pts,{padding:[30,30],maxZoom:15});
-}
-async function geo(){
-  const todo=[];S.days.forEach(d=>d.items.forEach(t=>{if(t.place&&t.lat==null&&!t.nf)todo.push(t)}));
-  if(!todo.length){note('새로 불러올 장소가 없습니다');return}
-  for(let n=0;n<todo.length;n++){
-    note(`위치 확인 중 ${n+1}/${todo.length}`);const t=todo[n];
-    try{const r=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q='+encodeURIComponent(t.place),{referrerPolicy:'origin'});const j=await r.json();if(j[0]){t.lat=+(+j[0].lat).toFixed(5);t.lng=+(+j[0].lon).toFixed(5)}else t.nf=1}catch(e){note('위치 확인 실패 (네트워크)');break}
-    await new Promise(r=>setTimeout(r,1100));
-  }
-  note('위치 확인 완료 · 완료를 눌러 저장하세요');render();
-}
 function showQ(v){v=v.trim().toLowerCase();const R=[];
   if(v){S.days.forEach((d,i)=>{if(d.city.toLowerCase().includes(v))R.push(['#d'+(i+1),`Day ${i+1} · ${d.city}`]);
     d.items.forEach(t=>{if((t.title+t.place+t.note).toLowerCase().includes(v))R.push(['#d'+(i+1),`Day ${i+1} · ${t.time} ${t.title}`])});
@@ -325,9 +294,7 @@ function render(keep=true){
   const basic=ui.edit?`<section><div class="card"><b>기본 정보</b>${inp('title',S.title,'큰 제목')}${inp('sub',S.sub,'부제')}${inp('kicker',S.kicker,'작은 문구')}${inp('code',S.code,'문서 번호')}<label class="sub">시작일${inp('start',S.start,'','date')}</label></div>
 <div class="card"><b>디자인 템플릿</b><div class="acts" style="margin-top:8px">${TP.map((n,i)=>`<button class="${S.tpl===i?'pri':''}" data-a="tpl" data-i="${i}">${n}</button>`).join('')}</div></div>
 <div class="card"><b>섹션 순서 · 표시</b>${S.order.map((k,i)=>`<div class="row"><span style="flex:1">${IC[k]} ${LB[k]}</span><button data-a="smv" data-i="${i}" data-s="-1">↑</button><button data-a="smv" data-i="${i}" data-s="1">↓</button><label class="ck"><input type="checkbox" data-a="shide" data-k="${k}" ${S.hide.includes(k)?'':'checked'}>표시</label></div>`).join('')}</div></section>`:'';
-  const nm=S.days.reduce((a,d)=>a+d.items.filter(t=>t.lat!=null).length,0),mm=S.days.reduce((a,d)=>a+d.items.filter(t=>t.place).length,0);
   const BL={
-   map:sec('map',`<div class="chips"><button class="chip ${ui.mapDay<0?'on':''}" data-a="mday" data-i="-1">전체</button>${S.days.map((d,i)=>`<button class="chip" data-a="mday" data-i="${i}" style="border-color:${PAL[i%8]};${ui.mapDay===i?`background:${PAL[i%8]};color:#fff`:''}">D${i+1}</button>`).join('')}</div><div id="mapbox"></div>${ui.edit?`<p class="sub">위치 확인 ${nm}/${mm}곳 · 장소를 새로 입력했다면 아래 버튼으로 지도 위치를 불러오세요.</p><button data-a="geo">📍 장소 위치 불러오기</button>`:'<p class="sub">번호는 Day별 일정 순서입니다. 마커를 누르면 상세가 보여요.</p>'}`),
    glance:sec('glance',`${ui.edit?'<p class="sub">Day 상세의 일정 카드에서 <b>⭐ 주요</b>를 체크한 일정만 날짜별로 여기에 보여요.</p>':''}<div class="grid">${S.days.map((d,i)=>{const ks=d.items.filter(t=>t.key);return `<a class="card hl" href="#d${i+1}"><b style="font-size:18px">${dsh(i)?dsh(i)+' ('+dwk(i)+')':i+1+'일차'}</b> <span class="mut">${dsh(i)?'Day'+p2(i+1)+' · ':''}${fl(d.city,d)} ${esc(d.city)}</span>${ks.length?`<ul>${ks.map(t=>`<li>${t.time?`<span class="tm">${esc(t.time)}</span>`:''}${esc(t.title)}</li>`).join('')}</ul>`:'<div class="mut" style="margin:6px 0">선택한 주요 일정이 없어요</div>'}<span style="color:var(--acct)">자세히보기</span></a>`}).join('')}</div>`),
    flights:sec('flights',lst('flights','flights')),hotels:sec('hotels',lst('hotels','hotels')),tickets:sec('tickets',lst('tickets','tickets')),
    transport:sec('transport',lst('transport','transport')),shop:sec('shop',lst('shop','shop')),
@@ -337,7 +304,6 @@ function render(keep=true){
   const admin=ui.edit&&ROLE==='owner'?`<section id="admin"><div class="en">admin</div><h2>초기화</h2><div class="acts"><button class="dng" data-a="reset">빈 플랜으로 초기화</button></div><p class="sub">${esc(ui.msg)}</p></section>`:'';
   $('app').innerHTML=bar+(ui.sq?'<div class="sbox"><input id="q" placeholder="장소·일정·맛집 검색" autocomplete="off"><div id="qr"></div></div>':'')+`<aside class="side"><h4>Document</h4><a href="#cover">🛫 표지</a>${side}</aside><main>${cover}${none}${basic}${vis.map(k=>BL[k]).join('')}${admin}</main>${dlg()}<nav class="bnav"><a href="#cover">🛫 표지</a>${bn}</nav>`;
   if(keep)scrollTo(0,y);
-  if($('mapbox'))initMap();
 }
 addEventListener('scroll',()=>{const b=document.querySelector('.bar');if(b)b.classList.toggle('top',scrollY<140)},{passive:true});
 document.addEventListener('click',e=>{
@@ -351,8 +317,6 @@ document.addEventListener('click',e=>{
   else if(a==='tpl')S.tpl=i;
   else if(a==='smv'){const j=i+s;if(j>=0&&j<S.order.length)[S.order[i],S.order[j]]=[S.order[j],S.order[i]]}
   else if(a==='shide'){S.hide=S.hide.includes(k)?S.hide.filter(x=>x!==k):[...S.hide,k]}
-  else if(a==='mday'){ui.mapDay=i;sv=false}
-  else if(a==='geo'){ren=sv=false;geo()}
   else if(a==='today'){const n=Math.round((today()-dt(0))/864e5);$('d'+(n>=0&&n<S.days.length?n+1:1))?.scrollIntoView();ren=sv=false}
   else if(a==='share'){ren=sv=false;if(NEW)note('먼저 완료를 눌러 저장하면 공유할 수 있습니다');else if(ROLE==='owner')loadShare(true).catch(x=>note('공유 정보를 불러오지 못했습니다'));else cp(location.href,'링크 복사됨')}
   else if(a==='shclose'){ui.dlg=null}
@@ -383,7 +347,6 @@ document.addEventListener('change',e=>{
   if(mv){if(t.value==='')return;const [d,i]=mv.split('.').map(Number),n=+t.value;moveItem(d,i,n,S.days[n].items.length);save();render();return}
   const p=t.dataset.p;if(!p)return;
   set(p,t.value);
-  if(/\.place$/.test(p)){const q=p.split('.');q.pop();const o=get(q.join('.'));delete o.lat;delete o.lng;delete o.nf}
   save();
   if(/^(title|sub|kicker|code|start|overview|cover)$|city|flag|\.g$|\.place$/.test(p))render();
 });
